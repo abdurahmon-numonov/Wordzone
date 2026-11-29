@@ -1439,6 +1439,19 @@ run.server(server);
     assert.equal(await hp.evaluate(() => document.activeElement.id), 'readyH1', 'focus moves to the new screen');
     await hp.click('#btnReadyBack');
     await hp.locator('#screen-start.active').waitFor();
+    // v2.58: the SAT ready-made deck asks for the translation language and lands in the library
+    await hp.click('#btnStartReady');
+    await hp.click('[data-ready="sat-1"] [data-ready-add]');
+    assert(await hp.locator('[data-ready="sat-1"] [data-ready-lang]').isVisible(), 'the language question appears');
+    await hp.click('[data-ready="sat-1"] [data-ready-target="uz"]');
+    await hp.locator('#screen-review.active').waitFor();
+    const sat = await hp.evaluate(() => Object.values(JSON.parse(localStorage.getItem('vocabulary-master.library.v2')).decks)[0]);
+    assert.equal(sat.cards.length, 500); assert.equal(sat.target, 'uz'); assert.equal(sat.source, 'en');
+    assert.equal(sat.cards[0].translation, 'putur yetkazmoq', 'Uzbek translations were chosen');
+    assert(sat.cards[0].definition && sat.cards[0].examples.length === 1, 'definition and example come with every word');
+    await hp.click('#navReady'); await hp.click('[data-ready="sat-1"] [data-ready-add]'); await hp.click('[data-ready="sat-1"] [data-ready-target="uz"]');
+    await hp.locator('#screen-review.active').waitFor();
+    assert.equal(await hp.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('vocabulary-master.library.v2')).decks).length), 1, 'adding it twice does not duplicate the deck');
     await hp.evaluate(() => {
       const now = Date.now();
       localStorage.setItem('vm.onboarded', '1'); sessionStorage.setItem('vm.deck-picked', '1');

@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.57.9'; // the one place the shown version lives (footer)
+  var VERSION = '2.58.0'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -203,6 +203,16 @@
     'start.readyGo': ['Смотреть колоды', 'Browse decks', "To'plamlarni ko'rish"],
     'ready.h1': ['Готовые колоды', 'Ready-made decks', "Tayyor to'plamlar"],
     'ready.soon': ['Скоро здесь появятся готовые наборы слов.', 'Ready-made word sets are coming here soon.', "Tez orada bu yerda tayyor so'z to'plamlari paydo bo'ladi."],
+    // v2.58: the first ready-made deck
+    'ready.sub': ['Выбери колоду — она появится в «Моей библиотеке» с переводом на твой язык.', 'Pick a deck — it lands in “My library” with translations in your language.', "To'plamni tanlang — u «Mening kutubxonam»ga sizning tilingizdagi tarjima bilan qo'shiladi."],
+    'ready.sat1D': ['500 самых частых слов SAT: определение, пример и перевод.', '500 high-frequency SAT words with a definition, an example and a translation.', "SAT'dagi eng ko'p uchraydigan 500 so'z: ta'rif, misol va tarjima."],
+    'ready.add': ['Добавить себе', 'Add to my decks', "O'zimga qo'shish"],
+    'ready.askLang': ['На какой язык переводить слова?', 'Translate the words into which language?', "So'zlar qaysi tilga tarjima qilinsin?"],
+    'ready.cancel': ['Отмена', 'Cancel', 'Bekor qilish'],
+    'ready.loading': ['Загружаю колоду…', 'Loading the deck…', "To'plam yuklanmoqda…"],
+    'ready.added': ['Колода «{n}» добавлена — {c} слов', 'Added “{n}” — {c} words', "«{n}» qo'shildi — {c} ta so'z"],
+    'ready.exists': ['Эта колода уже есть в библиотеке — открываю её', 'This deck is already in your library — opening it', "Bu to'plam kutubxonangizda bor — ochyapman"],
+    'ready.err': ['Не получилось загрузить колоду. Проверь интернет и попробуй ещё раз.', "Couldn't load the deck. Check your connection and try again.", "To'plamni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."],
     'ready.back': ['← Назад', '← Back', '← Orqaga'],
     'review.testP': ['Проверь, какие слова ты знаешь точно.', 'Check which words you really know.', "Qaysi so'zlarni aniq bilishingizni tekshiring."],
     'review.testGo': ['Пройти тест', 'Take the test', 'Testni boshlash'],

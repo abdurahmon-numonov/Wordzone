@@ -4370,6 +4370,7 @@
     if (!L) return;
     renderDaily();
     if ($('screen-library').classList.contains('active')) renderLibrary();
+    if ($('screen-review').classList.contains('active')) renderReview(); // v2.57.9: the review banner follows the interface language
     if ($('screen-test').classList.contains('active') && !lexical) fillQuizDecks();
     if ($('screen-progress').classList.contains('active')) renderProgress();
     if ($('screen-grammar').classList.contains('active')) renderGrammar();

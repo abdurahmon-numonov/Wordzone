@@ -2481,7 +2481,7 @@
     var card = $('todayCard'), hero = $('heroBanner'); if (!card || !hero) return;
     var keys = Object.keys(library.decks).filter(function (k) { return library.decks[k].cards.length; });
     var fresh = !keys.length;
-    card.hidden = fresh; hero.hidden = !fresh;
+    card.hidden = fresh; hero.hidden = true; // v2.57.3: the newcomer banner is removed — Home welcomes newcomers now
     if ($('cMore') && $('cMore').dataset.touched !== '1') $('cMore').open = fresh; // "no words at hand?" is open for newcomers only, unless the learner toggled it
     var dueOf = function (k) { return L.pick(library.decks[k].cards, 'due').length; };
     var key = hasDeck(state.cfg.deck) && library.decks[state.cfg.deck].cards.length ? state.cfg.deck : '';

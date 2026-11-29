@@ -2057,6 +2057,8 @@
     display = window.VMDisplay.load(localStorage);
     applyDisplay(display, false);
     $('btnDisplay').onclick = openDisplay;
+    // v2.57.4: "Training mode" lives in Settings (⚙) now, not under the Start button
+    $('btnPrefsTraining').onclick = function () { closeThemeMenu(false); $('btnTheme').focus(); openSessionSettings(false); };
     $('btnDisplayClose').onclick = closeDisplay;
     $('btnDisplayReset').onclick = function () { applyDisplay(window.VMDisplay.DEFAULTS, true); };
     $('displayDialog').addEventListener('change', function () { applyDisplay(readDisplayForm(), true); });

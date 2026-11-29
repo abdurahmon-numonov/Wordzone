@@ -222,6 +222,7 @@
 
     function start(kind) {
       if (kind === 'match') { api.openMatch(deckKey()); return; }
+      if (kind === 'quiz') { api.openQuiz(deckKey()); return; } // v2.57.5: the Lexical test is a tile too
       var d = deck();
       if (!d) { api.toast(api.tr('toast.createDeck'), 'err'); return; }
       if (ARCADE[kind]) { startArcade(kind, d); return; }

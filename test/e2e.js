@@ -230,7 +230,7 @@ run.server(server);
   assert.equal(manifest.icons.length, 3);
 
   step('add words → train with grades 1/3/2/4 → SM-2 intervals survive a reload');
-  await page.click('#btnSessionSettings'); await page.click('#dirSeg [data-dir="fwd"]'); await page.click('#btnSessionClose');
+  await page.click('#btnTheme'); await page.click('#btnPrefsTraining'); await page.click('#dirSeg [data-dir="fwd"]'); await page.click('#btnSessionClose');
   await page.fill('#input', 'to wander\nto gather\nlantern\nmeadow\nharbor');
   await startWords(page);
   await page.locator('#screen-train.active').waitFor();
@@ -282,7 +282,8 @@ run.server(server);
   await startWords(page);
   await page.locator('#screen-train.active').waitFor();
   await waitToast(page, 'без перевода');
-  assert.equal(await page.locator('#topPill').innerText(), '1 карточка', 'only the translated word is trained');
+  assert.equal(await page.locator('#topPill').textContent(), '1 карточка', 'only the translated word is trained');
+  assert(await page.locator('#topPill').isHidden(), 'v2.57.6: the card-count pill is not shown');
   await leavePractice(page);
   api.mode = 'error'; api.calls = 0;
   await page.fill('#input', 'to blossom\nthunder\nmist\nfog\ndew');
@@ -339,7 +340,7 @@ run.server(server);
   await page.click('#btnContinue').catch(() => {});
   await reload();
   await page.waitForFunction(() => document.getElementById('statusIndicator').textContent.includes('ИИ сайта'));
-  await page.click('#btnSessionSettings'); await page.click('#apiBox summary');
+  await page.click('#btnTheme'); await page.click('#btnPrefsTraining'); await page.click('#apiBox summary');
   assert(await page.locator('#serverAiNote').isVisible(), 'with the site key the AI box says nothing needs to be entered');
   assert(!(await page.locator('#cfgKey').isVisible()), 'own-key fields stay folded away');
   await page.click('#btnOwnKey');
@@ -425,8 +426,7 @@ run.server(server);
   await page.click('.toast-action');
   assert.equal(await page.inputValue('#input'), 'sun - солнце\nmoon', 'clearing the list can be undone');
 
-  await reveal(page, '#btnDemo');
-  await page.click('#btnDemo');
+  await page.evaluate(() => document.getElementById('btnDemo').click()); // v2.57.4: the demo button is hidden
   await page.locator('#screen-train.active').waitFor();
   await waitCardReady(page, '');
   const firstWord = await page.locator('#cardWord').innerText();
@@ -437,7 +437,7 @@ run.server(server);
   await page.waitForFunction(w => document.getElementById('cardWord').textContent === w, firstWord);
   assert.equal(await page.locator('#stKnown').innerText(), '0', 'U takes the last answer back');
   await leavePractice(page);
-  await page.click('#btnSessionSettings'); await page.click('#modeSeg [data-mode="typing"]'); await page.click('#dirSeg [data-dir="fwd"]'); await page.click('#btnSessionClose');
+  await page.click('#btnTheme'); await page.click('#btnPrefsTraining'); await page.click('#modeSeg [data-mode="typing"]'); await page.click('#dirSeg [data-dir="fwd"]'); await page.click('#btnSessionClose');
   await page.click('#navLibrary');
   await page.locator('.deck-item [data-act="practice"]').first().click();
   await page.locator('#typedAnswer').waitFor({ state: 'visible' });
@@ -456,7 +456,7 @@ run.server(server);
   const afterHint = await page.evaluate(w => Object.values(JSON.parse(localStorage.getItem('vocabulary-master.library.v2')).decks).flatMap(d => d.cards).find(c => c.original === w), typedWord);
   assert.equal(afterHint.interval, plan.expected.interval); assert.equal(afterHint.ease, plan.expected.ease, 'a right answer after a hint is graded "hard"');
   await leavePractice(page);
-  await page.click('#btnSessionSettings'); await page.click('#modeSeg [data-mode="flashcard"]'); await page.click('#dirSeg [data-dir="mixed"]'); await page.click('#btnSessionClose');
+  await page.click('#btnTheme'); await page.click('#btnPrefsTraining'); await page.click('#modeSeg [data-mode="flashcard"]'); await page.click('#dirSeg [data-dir="mixed"]'); await page.click('#btnSessionClose');
 
   await page.click('#navLibrary');
   const decksBefore = await page.locator('.deck-item').count();
@@ -525,7 +525,9 @@ run.server(server);
   await page.click('.side-deck:has(.side-deck-meta:text-matches("^EN → RU"))'); // the test follows the working deck
   await page.click('#navTest');
   assert.equal(await page.inputValue('#quizDeck'), 'en-ru');
-  await page.click('#btnMatchStart');
+  assert(await page.locator('.quiz-panel').isHidden() && await page.locator('.match-panel').isHidden(), 'v2.57.5: the test screen opens on its tiles');
+  await page.click('[data-game="match"]'); // «Find the pair» starts from its tile
+  assert(await page.locator('#trainers').isHidden(), 'the tiles step aside while it runs');
   const deckWords = (await library(page)).decks['en-ru'].cards;
   const tiles = page.locator('.match-tile.a');
   for (let i = 0, n = await tiles.count(); i < n; i++) {
@@ -569,8 +571,7 @@ run.server(server);
   await toWords(tp);
   const coach = tp.locator('.coach:not([hidden])');
   assert.equal(await tp.locator('.new-dot').count(), 0, 'a newcomer starts without "new" dots');
-  await reveal(tp, '#btnDemo');
-  await tp.click('#btnDemo');
+  await tp.evaluate(() => document.getElementById('btnDemo').click()); // v2.57.4: the demo button is hidden
   await tp.locator('#screen-train.active').waitFor();
   await coach.waitFor();
   assert.match(await coach.locator('.coach-title').innerText(), /тренировка/i, 'the first practice explains itself once');
@@ -618,8 +619,7 @@ run.server(server);
   const sender = await sendCtx.newPage(); watch(sender); sender.on('pageerror', e => errors.push(e.message)); sender.on('dialog', d => d.accept());
   await sender.goto(origin);
   await toWords(sender);
-  await reveal(sender, '#btnDemo');
-  await sender.click('#btnDemo'); await leavePractice(sender);
+  await sender.evaluate(() => document.getElementById('btnDemo').click()); await leavePractice(sender); // v2.57.4: the demo button is hidden
   await sender.click('#navLibrary');
   await (await deckMenuItem(sender.locator('.deck-item').first(), 'share')).click();
   await sender.locator('#shareDialog:not([hidden])').waitFor();
@@ -761,9 +761,12 @@ run.server(server);
   await noInjection('training');
   await leavePractice(xpage);
   await xpage.click('#navTest');
-  await xpage.click('#btnQuizStart');
+  await xpage.click('[data-game="quiz"]'); // v2.57.5: the Lexical test is the first tile
+  assert(await xpage.locator('#quizBody').isVisible(), 'the test starts at once');
   await noInjection('lexical test');
-  await xpage.click('#btnMatchStart');
+  await xpage.click('.quiz-panel .test-back');
+  assert(await xpage.locator('#trainers').isVisible() && await xpage.locator('.quiz-panel').isHidden(), '"back" returns to the tiles');
+  await xpage.click('[data-game="match"]');
   assert.equal(await xpage.locator('.match-tile', { hasText: 'onerror' }).count(), 1, 'the payload is a plain-text tile in the game');
   await noInjection('matching game');
   await xctx.close();
@@ -1453,6 +1456,8 @@ run.server(server);
     await hp.click('#btnReviewGames'); await hp.locator('#screen-games.active').waitFor();
     await hp.click('#logoHome'); await hp.locator('#screen-review.active').waitFor();
     await hp.click('#btnReviewAdd'); await hp.locator('#screen-setup.active').waitFor();
+    await hp.click('#navReady'); await hp.locator('#screen-decks.active').waitFor(); // v2.57.2: ready decks from the menu, words or not
+    assert(await hp.locator('#navReady').getAttribute('aria-current'), 'the menu marks Ready-made decks as current');
     await hp.click('#navHome'); await hp.click('#btnReviewCards');
     await hp.locator('#screen-train.active').waitFor();
     await hc.close();

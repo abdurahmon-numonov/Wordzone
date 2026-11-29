@@ -257,7 +257,7 @@
 
   /* ---------------- utils ---------------- */
 
-  var NAV_FOR = { 'screen-start': 'navHome', 'screen-review': 'navHome', 'screen-decks': 'navHome', 'screen-setup': 'navStudy', 'screen-library': 'navLibrary', 'screen-games': 'navGames', 'screen-test': 'navTest', 'screen-progress': 'navProgress', 'screen-grammar': 'navGrammar', 'screen-teacher': 'navTeacher' };
+  var NAV_FOR = { 'screen-start': 'navHome', 'screen-review': 'navHome', 'screen-decks': 'navReady', 'screen-setup': 'navStudy', 'screen-library': 'navLibrary', 'screen-games': 'navGames', 'screen-test': 'navTest', 'screen-progress': 'navProgress', 'screen-grammar': 'navGrammar', 'screen-teacher': 'navTeacher' };
   var CRUMB_FOR = { 'screen-start': 'nav.home', 'screen-review': 'nav.home', 'screen-decks': 'ready.h1', 'screen-setup': 'nav.study', 'screen-library': 'nav.library', 'screen-games': 'nav.games', 'screen-test': 'nav.test', 'screen-progress': 'nav.progress', 'screen-grammar': 'nav.grammar', 'screen-teacher': 'nav.teacher', 'screen-train': 'crumb.train', 'screen-loading': 'crumb.loading' };
   function updateShell(id) {
     document.querySelectorAll('.nav-link').forEach(function (b) {
@@ -884,7 +884,7 @@
     } catch (e) {}
 
     show('screen-train');
-    $('topPill').hidden = false;
+    $('topPill').hidden = true; // v2.57.6: the "N cards" pill is no longer shown in the top bar (the count stays for the session)
     $('topPill').textContent = trn('pill.cards', state.cards.length);
     nextCard(true);
     startTimer();
@@ -2057,6 +2057,8 @@
     display = window.VMDisplay.load(localStorage);
     applyDisplay(display, false);
     $('btnDisplay').onclick = openDisplay;
+    // v2.57.4: "Training mode" lives in Settings (⚙) now, not under the Start button
+    $('btnPrefsTraining').onclick = function () { closeThemeMenu(false); $('btnTheme').focus(); openSessionSettings(false); };
     $('btnDisplayClose').onclick = closeDisplay;
     $('btnDisplayReset').onclick = function () { applyDisplay(window.VMDisplay.DEFAULTS, true); };
     $('displayDialog').addEventListener('change', function () { applyDisplay(readDisplayForm(), true); });
@@ -2190,7 +2192,7 @@
     var screen = document.querySelector('.screen.active'), id = screen && screen.id;
     if (id === 'screen-library') renderLibrary();
     else if (id === 'screen-review') renderReview();
-    else if (id === 'screen-test') { fillQuizDecks(); if (games) games.refresh(); }
+    else if (id === 'screen-test') { resetTest(); if (games) games.refresh(); }
     else if (id === 'screen-games') renderArcade();
     else if (id === 'screen-progress') renderProgress();
     else if (id === 'screen-grammar') renderGrammar();
@@ -2481,7 +2483,7 @@
     var card = $('todayCard'), hero = $('heroBanner'); if (!card || !hero) return;
     var keys = Object.keys(library.decks).filter(function (k) { return library.decks[k].cards.length; });
     var fresh = !keys.length;
-    card.hidden = fresh; hero.hidden = !fresh;
+    card.hidden = fresh; hero.hidden = true; // v2.57.3: the newcomer banner is removed — Home welcomes newcomers now
     if ($('cMore') && $('cMore').dataset.touched !== '1') $('cMore').open = fresh; // "no words at hand?" is open for newcomers only, unless the learner toggled it
     var dueOf = function (k) { return L.pick(library.decks[k].cards, 'due').length; };
     var key = hasDeck(state.cfg.deck) && library.decks[state.cfg.deck].cards.length ? state.cfg.deck : '';
@@ -2526,6 +2528,7 @@
     $('readyH1').tabIndex = -1;
     $('btnStartReady').onclick = function () { navigateLearning('screen-decks'); $('readyH1').focus({ preventScroll: true }); };
     $('btnReadyBack').onclick = goHome;
+    $('navReady').onclick = function () { navigateLearning('screen-decks'); $('readyH1').focus({ preventScroll: true }); }; // v2.57.2: ready decks are always one click away
     $('btnReviewCards').onclick = function () { var d = todayKey && library.decks[todayKey]; if (d) practiceDeck(d, L.pick(d.cards, 'due').length ? 'due' : 'all'); };
     $('btnReviewTest').onclick = function () { $('navTest').click(); };
     $('btnReviewGames').onclick = function () { $('navGames').click(); };
@@ -3037,7 +3040,7 @@
     if (id === 'screen-games') { renderArcade(); loadArcade(); }
     if (id === 'screen-library') renderLibrary();
     if (id === 'screen-review') renderReview();
-    if (id === 'screen-test') { fillQuizDecks(); if (games) games.refresh(); }
+    if (id === 'screen-test') { resetTest(); if (games) games.refresh(); }
     if (id === 'screen-progress') renderProgress();
     if (id === 'screen-grammar') { drill = null; renderGrammar(); if (grammarTab === 'course' && course) course.open(); }
     if (id === 'screen-teacher' && teacher) teacher.open();
@@ -3587,6 +3590,14 @@
     showAnswerFeedback(tr(ok ? 'feedback.right' : 'feedback.almost', { a: expected }), !ok);
     $('btnNextAnswer').focus();
   }
+  // v2.57.5: the Lexical test screen shows tiles; the test and «Find the pair» open from their tiles and step back to them
+  function testMode(mode) {
+    var scr = $('screen-test');
+    scr.classList.toggle('quiz-on', mode === 'quiz'); scr.classList.toggle('match-on', mode === 'match');
+    var panel = mode && scr.querySelector(mode === 'quiz' ? '.quiz-panel' : '.match-panel');
+    if (panel) panel.scrollIntoView({ block: 'start' });
+  }
+  function resetTest() { testMode(''); stopMatch(); fillQuizDecks(); } // back to the tiles
   function fillQuizDecks() {
     lexical = null; $('quizBody').hidden = true; $('btnQuizStart').hidden = false;
     var sel = $('quizDeck'); sel.innerHTML = '';
@@ -3695,7 +3706,8 @@
       sound: function (ok) { if (ok) playSuccessSound(); else playForgotSound(); }, fx: playArcadeFx,
       complete: function () { L.complete(library.streak, L.day()); persistLibrary(); renderDaily(); },
       moreSentences: function (d) { return function (c) { var ctx = d.source === 'en' && CONTEXT[c.original.toLowerCase()]; return ctx ? [ctx[1]] : []; }; },
-      openMatch: function (key) { if (library.decks[key]) $('quizDeck').value = key; $('btnMatchStart').click(); var mp = document.querySelector('.match-panel'); if (mp) mp.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+      openMatch: function (key) { if (library.decks[key]) $('quizDeck').value = key; testMode('match'); $('btnMatchStart').click(); },
+      openQuiz: function (key) { if (library.decks[key]) $('quizDeck').value = key; testMode('quiz'); $('btnQuizStart').click(); }
     });
     // v2.53: the Games screen holds «Взлёт»; the quick trainers live on the Lexical test screen.
     mountArcade(); // in a full bundle the game is already here; otherwise it arrives with loadArcade()
@@ -3731,6 +3743,7 @@
     window.addEventListener('hashchange', openSharedLink);
     setTimeout(openSharedLink, 0);
     $('btnMatchStart').onclick = startMatch;
+    document.querySelectorAll('[data-test-back]').forEach(function (b) { b.onclick = function () { resetTest(); var t = document.querySelector('#gamesHub [data-game="quiz"]'); if (t) t.focus({ preventScroll: true }); }; });
     $('btnQuizEmpty').onclick = function () { navigateLearning('screen-setup'); $('input').focus(); };
     $('btnHint').onclick = showHint;
     $('btnHintTyping').onclick = showHint;

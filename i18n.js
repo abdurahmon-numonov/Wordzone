@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.57.1'; // the one place the shown version lives (footer)
+  var VERSION = '2.57.6'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -190,6 +190,8 @@
     'today.add': ['Добавить слова ↓', 'Add words ↓', "So'z qo'shish ↓"],
     // v2.57: home — two ways to begin (newcomers), review first (learners with words)
     'nav.home': ['Главная', 'Home', 'Bosh sahifa'],
+    'test.back': ['← Все тесты и игры', '← All tests and games', "← Barcha testlar va o'yinlar"],
+    'test.tileSub': ['Четыре варианта, один верный ответ', 'Four options, one right answer', "To'rt variant, bitta to'g'ri javob"],
     'start.h1': ['С чего начнём?', 'Where do you want to start?', 'Nimadan boshlaymiz?'],
     'start.ownT': ['Свои слова', 'My own words', "O'z so'zlarim"],
     'start.ownP': ['Вставь слова с урока или из текста — перевод и примеры добавит ИИ.', 'Paste words from your lesson or any text — AI adds translations and examples.', "Darsdagi yoki matndagi so'zlarni qo'ying — tarjima va misollarni sun'iy intellekt qo'shadi."],
@@ -976,7 +978,7 @@
 
     'test.eyebrow': ['ЛЕКСИЧЕСКИЙ ЗАПАС', 'LEXICAL RESOURCE', "LUG'AT BOYLIGI"],
     'test.h1': ['Проверь глубину словаря', 'Test the depth of your vocabulary', "Lug'atingning chuqurligini tekshir"],
-    'test.sub': ['Контекстные вопросы и точное значение. Четыре варианта, один ответ.', 'Context questions and exact meaning. Four options, one answer.', "Kontekstli savollar va aniq ma'no. To'rt variant, bitta javob."],
+    'test.sub': ['Тест и короткие тренажёры по твоим словам. Выбери плитку.', 'A test and short trainers on your words. Pick a tile.', "So'zlaringiz bo'yicha test va qisqa mashqlar. Plitkani tanlang."], // v2.57.5
     'test.deck': ['Выбери колоду', 'Choose a deck', 'Kolodani tanla'],
     'test.start': ['Начать мини-тест →', 'Start mini test →', 'Mini testni boshlash →'],
     'test.note': ['Нужно минимум 4 разных слова. Если есть примеры — используем пропуски в предложениях, иначе проверим значение.', 'At least 4 different words are needed. With examples we use gaps in sentences, otherwise we test the meaning.', "Kamida 4 ta turli so'z kerak. Misollar bo'lsa — gapdagi bo'shliqlardan foydalanamiz, aks holda ma'nosini tekshiramiz."],

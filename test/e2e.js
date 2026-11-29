@@ -524,7 +524,9 @@ run.server(server);
   await page.click('.side-deck:has(.side-deck-meta:text-matches("^EN → RU"))'); // the test follows the working deck
   await page.click('#navTest');
   assert.equal(await page.inputValue('#quizDeck'), 'en-ru');
-  await page.click('#btnMatchStart');
+  assert(await page.locator('.quiz-panel').isHidden() && await page.locator('.match-panel').isHidden(), 'v2.57.5: the test screen opens on its tiles');
+  await page.click('[data-game="match"]'); // «Find the pair» starts from its tile
+  assert(await page.locator('#trainers').isHidden(), 'the tiles step aside while it runs');
   const deckWords = (await library(page)).decks['en-ru'].cards;
   const tiles = page.locator('.match-tile.a');
   for (let i = 0, n = await tiles.count(); i < n; i++) {
@@ -758,9 +760,12 @@ run.server(server);
   await noInjection('training');
   await leavePractice(xpage);
   await xpage.click('#navTest');
-  await xpage.click('#btnQuizStart');
+  await xpage.click('[data-game="quiz"]'); // v2.57.5: the Lexical test is the first tile
+  assert(await xpage.locator('#quizBody').isVisible(), 'the test starts at once');
   await noInjection('lexical test');
-  await xpage.click('#btnMatchStart');
+  await xpage.click('.quiz-panel .test-back');
+  assert(await xpage.locator('#trainers').isVisible() && await xpage.locator('.quiz-panel').isHidden(), '"back" returns to the tiles');
+  await xpage.click('[data-game="match"]');
   assert.equal(await xpage.locator('.match-tile', { hasText: 'onerror' }).count(), 1, 'the payload is a plain-text tile in the game');
   await noInjection('matching game');
   await xctx.close();

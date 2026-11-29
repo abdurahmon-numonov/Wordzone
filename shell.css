@@ -1371,3 +1371,10 @@ html[data-land="review"] #screen-start { display:none; } /* learners never see t
 @media (max-width:720px) { .deck-item .actions .btn:nth-child(2):last-child { grid-column:1 / -1; } }
 /* v2.57.4: the parts under "Start" that were removed (mode / status line, "No words at hand?", the storage note) */
 .c-go-meta[hidden], .c-more[hidden], #screen-setup .foot-note[hidden] { display:none !important; }
+/* v2.57.5: the Lexical test screen is tiles; the test and «Find the pair» open from their tiles */
+#screen-test:not(.quiz-on) > .quiz-panel, #screen-test:not(.match-on) > .match-panel { display:none; }
+#screen-test.quiz-on > .trainers, #screen-test.match-on > .trainers { display:none; }
+.test-top { max-width:none; margin:0 0 18px; }
+.test-top .quiz-empty:not([hidden]) { margin:0 0 14px; }
+.test-back { display:inline-flex; align-items:center; min-height:44px; margin:-6px 0 6px; font-size:15px; }
+.game-tile.tile-quiz { background:linear-gradient(135deg,#173a57,#276a8e); }

@@ -6,9 +6,10 @@ const { chromium } = require('playwright');
 // v2.56.11+: leaving practice with no answers goes straight home; with answers it shows the summary first
 async function leavePractice(pg) {
   await pg.click('#btnExit');
-  await pg.waitForFunction(() => document.querySelector('#screen-setup.active') || (document.getElementById('btnNewSet') && document.getElementById('btnNewSet').offsetParent));
+  await pg.waitForFunction(() => !document.querySelector('#screen-train.active') || (document.getElementById('btnNewSet') && document.getElementById('btnNewSet').offsetParent));
   if (await pg.locator('#btnNewSet').isVisible()) await pg.click('#btnNewSet');
-  await pg.locator('#screen-setup.active').waitFor();
+  await pg.locator('#screen-review.active, #screen-start.active, #screen-setup.active').first().waitFor(); // v2.58.1: a finished session leads Home
+  await toWords(pg); // the steps below go on from the words screen
 }
 // v2.57: the site opens on Home (newcomers choose how to begin, learners with words start from review);
 // most steps below work on the words screen, so they go there first.
@@ -972,7 +973,10 @@ run.server(server);
   await leavePractice(page);
   libD = await libNow();
   assert.equal(libD.decks[a2d[0]].cards.length, 5, 'new words land in the chosen deck'); assert.equal(libD.decks[b1[0]].cards.length, 4);
-  assert(await page.locator('#btnHomePractice').isVisible(), 'the chosen deck can be practised from the home screen');
+  await page.click('#navHome'); // v2.58.1: the "Today" banner lives on Home only
+  assert(await page.locator('#btnReviewCards').isVisible(), 'the chosen deck can be practised from Home');
+  assert(await page.locator('#todayCard').isHidden(), 'the words screen does not repeat it');
+  await page.click('#navStudy');
   await reveal(page, '#btnHomeNewDeck');
   await page.click('#btnHomeNewDeck'); // v2.30: one "+ New" button on the deck card (the duplicate link is hidden)
   assert(await page.locator('#deckDialog').isVisible(), 'another language pair means a new deck');
@@ -1254,7 +1258,6 @@ run.server(server);
     const dp = await ctx.newPage(); watch(dp); dp.on('pageerror', e => errors.push(e.message));
     await dp.goto(origin);
     await toWords(dp);
-  await toWords(dp);
     assert.equal(await dp.locator('#btnStartLabel').innerText(), 'Повторить колоду');
     assert.match(await dp.locator('#startDeckNote').innerText(), /English → Русский/);
     assert.equal(await dp.locator('#pairSummary').innerText(), 'English → Русский', 'a deck named after its pair is shown once');
@@ -1264,7 +1267,7 @@ run.server(server);
     await dp.fill('#input', '');
     await dp.click('#btnStart');
     await dp.locator('#screen-train.active').waitFor();
-    assert.equal(await dp.locator('#cardWord').innerText(), 'harbor', 'the chosen deck starts without typing anything');
+    assert(['harbor', 'гавань'].includes(await dp.locator('#cardWord').innerText()), 'the chosen deck starts without typing anything (either side may be asked first)');
     await ctx.close();
   }
 
@@ -1449,7 +1452,10 @@ run.server(server);
     assert.equal(sat.cards.length, 500); assert.equal(sat.target, 'uz'); assert.equal(sat.source, 'en');
     assert.equal(sat.cards[0].translation, 'putur yetkazmoq', 'Uzbek translations were chosen');
     assert(sat.cards[0].definition && sat.cards[0].examples.length === 1, 'definition and example come with every word');
-    await hp.click('#navReady'); await hp.click('[data-ready="sat-1"] [data-ready-add]'); await hp.click('[data-ready="sat-1"] [data-ready-target="uz"]');
+    await hp.click('#navReady');
+    assert.match(await hp.locator('[data-ready="sat-1"] [data-ready-have]').innerText(), /Уже в твоей библиотеке: O'zbekcha/, 'v2.58.1: the card says it is already added');
+    assert.equal(await hp.locator('[data-ready="sat-1"] [data-ready-add]').innerText(), 'Открыть колоду');
+    await hp.click('[data-ready="sat-1"] [data-ready-add]'); // opens it, no second copy
     await hp.locator('#screen-review.active').waitFor();
     assert.equal(await hp.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('vocabulary-master.library.v2')).decks).length), 1, 'adding it twice does not duplicate the deck');
     await hp.evaluate(() => {

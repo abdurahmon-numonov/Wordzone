@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.58.0'; // the one place the shown version lives (footer)
+  var VERSION = '2.58.1'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -175,6 +175,7 @@
     'hero.demo': ['Попробовать на демо-колоде', 'Try the demo deck', "Demo to'plamda sinab ko'ring"],
     'stamp.know': ['Знаю ✓', 'Know it ✓', 'Bilaman ✓'],
     'stamp.again': ['↺ Повторить', '↺ Again', '↺ Takrorlash'],
+    'tab.home': ['Главная', 'Home', 'Bosh sahifa'],
     'tab.study': ['Учить', 'Study', "O'rganish"],
     'tab.library': ['Мои слова', 'My words', "So'zlarim"],
     'prefs.title': ['Настройки', 'Settings', 'Sozlamalar'],
@@ -209,6 +210,9 @@
     'ready.add': ['Добавить себе', 'Add to my decks', "O'zimga qo'shish"],
     'ready.askLang': ['На какой язык переводить слова?', 'Translate the words into which language?', "So'zlar qaysi tilga tarjima qilinsin?"],
     'ready.cancel': ['Отмена', 'Cancel', 'Bekor qilish'],
+    'ready.have': ['✓ Уже в твоей библиотеке: {l}', '✓ Already in your library: {l}', '✓ Kutubxonangizda bor: {l}'],
+    'ready.open': ['Открыть колоду', 'Open the deck', "To'plamni ochish"],
+    'ready.other': ['+ С другим переводом', '+ With another translation', "+ Boshqa tarjima bilan"],
     'ready.loading': ['Загружаю колоду…', 'Loading the deck…', "To'plam yuklanmoqda…"],
     'ready.added': ['Колода «{n}» добавлена — {c} слов', 'Added “{n}” — {c} words', "«{n}» qo'shildi — {c} ta so'z"],
     'ready.exists': ['Эта колода уже есть в библиотеке — открываю её', 'This deck is already in your library — opening it', "Bu to'plam kutubxonangizda bor — ochyapman"],

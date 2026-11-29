@@ -11,9 +11,9 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%81%3C/text%3E%3C/svg%3E" />
   <!-- Self-hosted fonts (tools/fetch-fonts.js): no third-party requests, works offline and under a strict CSP. -->
   <!-- the app script first: fonts must not take the bandwidth it needs on a slow connection -->
-  <link rel="preload" href="core.min.js?v=2.58.0" as="script" fetchpriority="high" />
-  <link rel="stylesheet" href="vendor/fonts/fonts.css?v=2.58.0" />
-  <link rel="stylesheet" href="app.min.css?v=2.58.0" />
+  <link rel="preload" href="core.min.js?v=2.58.1" as="script" fetchpriority="high" />
+  <link rel="stylesheet" href="vendor/fonts/fonts.css?v=2.58.1" />
+  <link rel="stylesheet" href="app.min.css?v=2.58.1" />
   <script>try{var r=document.documentElement,s=JSON.parse(localStorage.getItem('vm.display')||'null')||{},m=/^(system|light|dark|mint|midnight|dusk)$/.test(s.theme),t=m?s.theme:localStorage.getItem('vm.theme'),p=m&&{mint:'light',midnight:'dark',dusk:'dark'}[t];if(p){r.dataset.palette=t;t=p}if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';r.dataset.theme=t==='dark'?'dark':'light';if(/^(s|l|xl)$/.test(s.size))r.dataset.size=s.size;if(s.contrast===true)r.dataset.contrast='high';if(s.spacing===true)r.dataset.spacing='wide'}catch(e){document.documentElement.dataset.theme='light'}</script>
   <script>try{if(/"cards":\[\{/.test(localStorage.getItem('vocabulary-master.library.v2')||''))document.documentElement.dataset.land='review'}catch(e){}</script>
 </head>
@@ -94,8 +94,10 @@
           <p class="ready-meta">English · 500 · SAT</p>
           <h2 class="ready-t" id="readySat1T">SAT Most Frequent Words — Edition 1</h2>
           <p class="ready-d" data-i18n="ready.sat1D">500 самых частых слов SAT: определение, пример и перевод.</p>
+          <p class="ready-have" data-ready-have hidden></p>
           <div class="ready-actions">
             <button class="btn primary" type="button" data-ready-add data-i18n="ready.add">Добавить себе</button>
+            <button class="link" type="button" data-ready-other data-i18n="ready.other" hidden>+ С другим переводом</button>
           </div>
           <div class="ready-lang" data-ready-lang hidden role="group" aria-labelledby="readySat1Ask">
             <p class="ready-ask" id="readySat1Ask" data-i18n="ready.askLang">На какой язык переводить слова?</p>
@@ -173,16 +175,16 @@
       <div class="hero hero-banner" id="heroBanner" hidden>
         <div class="hero-copy">
           <h1 data-i18n-html="hero.h1">Карточки из любых слов<br><em>за секунды.</em></h1>
-          <p class="sub" data-i18n="hero.sub">Вставь слова или текст — ИИ добавит перевод и примеры, а потом напомнит, когда повторить вовремя.</p>
-          <div class="hero-phone-actions"><button class="btn primary" id="btnHeroWrite" type="button" data-i18n="hero.write">Вписать свои слова ↓</button><button class="btn hero-demo" id="btnHeroDemo" type="button" data-i18n="hero.demo">Попробовать на демо-колоде</button></div>
-          <div class="hero-note"><span data-i18n="hero.n1">Твой темп</span><span data-i18n="hero.n2">Умные повторения</span><span data-i18n="hero.n3">Без регистрации</span></div>
+          <p class="sub" data-i18n="hero.sub">Вставь слова или текст — ИИ добавит перевод и примеры, а потом напомнит, когда повторить.</p>
+          <div class="hero-phone-actions"><button class="btn primary" id="btnHeroWrite" type="button" data-i18n="hero.write">Вписать свои слова ↓</button><button class="btn hero-demo" id="btnHeroDemo" type="button" data-i18n="hero.demo">Попробовать демо-колоду</button></div>
+          <div class="hero-note"><span data-i18n="hero.n1">Бесплатно</span><span data-i18n="hero.n2">Без регистрации</span><span data-i18n="hero.n3">Работает без интернета</span></div>
         </div>
         <div class="paper-scene">
           <div class="paper-grid"></div>
           <div class="sample-card behind far" aria-hidden="true"></div>
           <div class="sample-card behind" aria-hidden="true"></div>
           <button class="sample-card hero-main" id="heroFlip" type="button" aria-pressed="false"><span class="hero-turner"><span class="hero-face hero-front"><span class="sample-top"><span>English · 014</span><span>↗</span></span><strong>serendipity</strong><span class="sample-description" data-i18n="hero.frontDesc">Сначала вспомни. Потом переверни.</span><span class="sample-footer" data-i18n="hero.frontFoot">Нажми, чтобы узнать перевод ↗</span></span><span class="hero-face hero-back"><span class="sample-top"><span data-i18n="hero.backTop">Русский · перевод</span><span>✓</span></span><strong data-i18n-html="hero.backWord">счастливая<br>случайность</strong><span class="sample-description" data-i18n="hero.backDesc">Найти прекрасное, когда не искал.</span><span class="sample-footer" data-i18n="hero.backFoot">Так слово становится твоим.</span></span></span></button>
-          <span class="scene-caption" data-i18n="hero.caption">Нажми. Переверни. Запомни.</span>
+          <span class="scene-caption" data-i18n="hero.caption">Нажми на карточку — она перевернётся</span>
         </div>
       </div>
       <section class="goal-strip" id="goalStrip" hidden aria-label="Цель" data-i18n-attr="aria-label:goal.aria"></section>
@@ -263,7 +265,7 @@
       </div>
 
       <p class="foot-note" data-i18n="setup.foot" hidden>Прогресс хранится на этом устройстве. Слова для перевода отправляются выбранному сервису.</p>
-      <div class="welcome-copy sr-only"><h2 data-i18n="welcome.h">Welcome to Wordzone!</h2><p data-i18n="welcome.p">Paste your words — AI turns them into flashcards and explains the grammar, and smart reviews bring tricky words back at the right time.</p></div>
+      <div class="welcome-copy sr-only"><h2 data-i18n="welcome.h">Добро пожаловать в Wordzone!</h2><p data-i18n="welcome.p">Вставь слова — ИИ сделает карточки, а умные повторения вернут трудные слова вовремя.</p></div>
     </section>
 
     <!-- ============ LOADING ============ -->
@@ -337,7 +339,7 @@
         </div>
         </div>
 
-        <p class="sr-only" id="cardKeysHint" data-i18n="a11y.keys">Пробел — перевернуть, 1 — не помню, 2 — знал, 3 — трудно, 4 — легко.</p>
+        <p class="sr-only" id="cardKeysHint" data-i18n="a11y.keys">Пробел — перевернуть, 1 — не помню, 2 — знал, 3 — трудно, 4 — легко, S — озвучить, H — подсказка, U — отменить.</p>
         <div class="sr-only" id="srStatus" role="status" aria-live="polite"></div>
         <div class="hint-keys" id="hintKeys" aria-hidden="true" hidden>
           <span><kbd>Space</kbd> <i data-i18n="keys.flip">перевернуть</i></span>
@@ -420,7 +422,7 @@
       <div class="lib-tabs" role="tablist" aria-label="Библиотека" data-i18n-attr="aria-label:nav.library"><button type="button" role="tab" id="tabDecks" aria-selected="true" aria-controls="decksPanel" data-i18n="lib.tabDecks">Колоды</button><button type="button" role="tab" id="tabVault" aria-selected="false" aria-controls="vaultPanel" tabindex="-1" data-i18n="lib.tabVault">Все слова</button></div>
       <div id="decksPanel" role="tabpanel" aria-labelledby="tabDecks">
       <div class="grid-head"><h2 data-i18n="lib.explore">Твои колоды</h2><span id="deckCount"></span></div>
-      <p class="archived-note" id="archivedNote" role="note" hidden><span data-i18n="lang.archivedNote">Некоторые твои колоды на языках, которые больше не предлагаются.</span> <button type="button" class="link" id="btnArchivedOk" data-i18n="lang.archivedOk">Понятно</button></p>
+      <p class="archived-note" id="archivedNote" role="note" hidden><span data-i18n="lang.archivedNote">Некоторые твои колоды на языках, которые больше не предлагаются. Они никуда не делись: их можно повторять, пополнять и экспортировать.</span> <button type="button" class="link" id="btnArchivedOk" data-i18n="lang.archivedOk">Понятно</button></p>
       <div class="library-grid" id="libraryGrid"></div>
       <p class="quiz-empty" id="filterEmpty" hidden data-i18n="filter.none">Под фильтры не подошла ни одна колода.</p>
       </div>
@@ -456,7 +458,7 @@
       </div>
     </section>
     <section class="screen" id="screen-games">
-      <div class="library-intro"><div><h1 data-i18n="games.h1">Игры</h1><p data-i18n="games.sub">Большие игры на твоих словах. Каждый ответ идёт в дневную цель и в повторения.</p></div></div>
+      <div class="library-intro"><div><h1 data-i18n="games.h1">Игры</h1><p data-i18n="games.sub">Две быстрые игры на твоих словах. Каждый ответ идёт в дневную цель и в повторения.</p></div></div>
       <p class="quiz-empty" id="arcadeEmpty" hidden><span data-i18n="test.empty">Для теста и игры нужна колода хотя бы из 4 слов.</span> <button class="link" type="button" id="btnGamesDemo" data-i18n="hero.demo">Попробовать демо-колоду</button></p>
       <div class="deck-bar" data-deck-bar="games"></div>
       <div class="arcade-hub arcade-two" id="arcadeHub">
@@ -507,7 +509,7 @@
           <label class="freeze-control gram-auto"><input type="checkbox" id="gramAuto" checked> <span data-i18n="gram.auto">Разбирать новые слова автоматически</span></label>
         </div>
         <p class="gram-status" id="gramStatus" role="status" aria-live="polite"></p>
-        <p class="gram-privacy" data-i18n="gram.privacy">Для разбора слова отправляются только выбранному ИИ-провайдеру.</p>
+        <p class="gram-privacy" data-i18n="gram.privacy">Для разбора слова отправляются только выбранному ИИ-провайдеру — через сервер сайта или напрямую с твоим ключом. Правила хранятся в твоей библиотеке и попадают в резервную копию.</p>
       </div>
       <div class="quiz-empty gram-empty" id="gramEmpty" hidden><span id="gramEmptyText"></span> <button class="link" type="button" id="btnGramEmpty"></button></div>
       <div class="filter-row gram-filters" id="gramFilters">
@@ -663,6 +665,7 @@
     </section>
   </main>
   <nav class="tabbar" id="tabbar" aria-label="Разделы" data-i18n-attr="aria-label:tab.aria">
+    <button type="button" class="tab" id="tabHome" data-nav="navHome"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span data-i18n="tab.home">Главная</span></button>
     <button type="button" class="tab" id="tabStudy" data-nav="navStudy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="tab.study">Учить</span></button>
     <button type="button" class="tab" id="tabLibrary" data-nav="navLibrary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2"/><path d="M8 7h7"/></svg><span data-i18n="tab.library">Мои слова</span></button>
     <button type="button" class="tab tab-phone" id="tabGames" data-nav="navGames"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="12" rx="4"/><path d="M7 11v4M5 13h4"/><circle cx="15.5" cy="12" r="1"/><circle cx="18" cy="14.5" r="1"/></svg><span data-i18n="nav.games">Игры</span></button>
@@ -793,7 +796,7 @@
         </section>
         <form class="tour-step tour-form" data-step="2" id="onboardForm" aria-labelledby="onboardTitle" hidden>
           <h2 class="tour-h" id="onboardTitle" tabindex="-1" data-i18n-html="onb.title">Какой язык <em>учим?</em></h2>
-          <p class="tour-p" data-i18n="onb.sub">Внутри: карточки, грамматика A1–B2 на 6 языках и 2 игры. Поменять можно в любой момент.</p>
+          <p class="tour-p" data-i18n="onb.sub">Внутри: карточки, тест слов и 2 игры. Поменять можно в любой момент.</p>
           <div class="tour-fields">
             <label class="field"><span data-i18n="onb.native">Мой родной язык</span><span class="select-wrap"><select id="onbNative" required></select></span></label>
             <label class="field"><span data-i18n="onb.learn">Я хочу выучить</span><span class="select-wrap"><select id="onbLearn" required></select></span></label>
@@ -897,7 +900,7 @@
       <legend class="theme-pop-title prefs-label" data-i18n="theme.title">Тема оформления</legend>
       <div class="theme-grid">
           <label class="theme-opt"><input type="radio" name="themePick" value="light" /><span class="theme-sw sw-light" aria-hidden="true"><span class="sw-side"></span><span class="sw-card"><span class="sw-line"></span><span class="sw-line short"></span><span class="sw-btn"></span></span></span><span class="theme-txt"><span class="theme-name" data-i18n="disp.themeLight">Светлая</span><span class="theme-desc" data-i18n="theme.light">Бумага и чернила</span></span></label>
-          <label class="theme-opt"><input type="radio" name="themePick" value="dark" /><span class="theme-sw sw-dark" aria-hidden="true"><span class="sw-side"></span><span class="sw-card"><span class="sw-line"></span><span class="sw-line short"></span><span class="sw-btn"></span></span></span><span class="theme-txt"><span class="theme-name" data-i18n="disp.themeDark">Тёмная</span><span class="theme-desc" data-i18n="theme.dark">Мягкая вечерняя</span></span></label>
+          <label class="theme-opt"><input type="radio" name="themePick" value="dark" /><span class="theme-sw sw-dark" aria-hidden="true"><span class="sw-side"></span><span class="sw-card"><span class="sw-line"></span><span class="sw-line short"></span><span class="sw-btn"></span></span></span><span class="theme-txt"><span class="theme-name" data-i18n="disp.themeDark">Тёмная</span><span class="theme-desc" data-i18n="theme.dark">Мягкая, для вечера</span></span></label>
           <label class="theme-opt"><input type="radio" name="themePick" value="mint" /><span class="theme-sw sw-mint" aria-hidden="true"><span class="sw-side"></span><span class="sw-card"><span class="sw-line"></span><span class="sw-line short"></span><span class="sw-btn"></span></span></span><span class="theme-txt"><span class="theme-name" data-i18n="theme.mint">Мята</span><span class="theme-desc" data-i18n="theme.mintD">Яркая и бодрая</span></span></label>
           <label class="theme-opt"><input type="radio" name="themePick" value="midnight" /><span class="theme-sw sw-midnight" aria-hidden="true"><span class="sw-side"></span><span class="sw-card"><span class="sw-line"></span><span class="sw-line short"></span><span class="sw-btn"></span></span></span><span class="theme-txt"><span class="theme-name" data-i18n="theme.midnight">Полночь</span><span class="theme-desc" data-i18n="theme.midnightD">Глубокий чёрный, для OLED</span></span></label>
           <label class="theme-opt"><input type="radio" name="themePick" value="dusk" /><span class="theme-sw sw-dusk" aria-hidden="true"><span class="sw-side"></span><span class="sw-card"><span class="sw-line"></span><span class="sw-line short"></span><span class="sw-btn"></span></span></span><span class="theme-txt"><span class="theme-name" data-i18n="theme.dusk">Сумерки</span><span class="theme-desc" data-i18n="theme.duskD">Индиго и розовый</span></span></label>
@@ -996,7 +999,7 @@
   <div class="goal-celebration" id="goalCelebration" hidden role="status"><div class="goal-motion" id="goalMotion" aria-hidden="true"></div><div><strong data-i18n="goal.title">Ещё один шаг вперёд.</strong><p data-i18n="goal.text">Дневная цель достигнута. Хорошая работа!</p></div><button id="closeGoalMotion" type="button" aria-label="Закрыть уведомление" data-i18n-attr="aria-label:goal.close">×</button></div>
 
   <!-- lottie + the achievement animation are loaded on demand by motion.js -->
-  <script defer fetchpriority="high" src="core.min.js?v=2.58.0"></script>
+  <script defer fetchpriority="high" src="core.min.js?v=2.58.1"></script>
   <!-- fishing.js, cafe.js and defense.js arrive in arcade.min.js, loaded by app.js when idle or when Games opens -->
 </body>
 </html>

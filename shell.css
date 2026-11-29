@@ -1405,3 +1405,13 @@ html[data-land="review"] #screen-start { display:none; } /* learners never see t
 .ready-ask { margin:0 0 10px; font-weight:600; color:var(--text); }
 .ready-lang-btns { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
 .ready-lang-btns .link { min-height:44px; }
+
+/* ---------- v2.58.1 ---------- */
+/* footer links: a 24px+ tap area without moving the text */
+.app-footer .foot-gh a { display:inline-block; padding:6px 3px; margin:-6px -3px; }
+/* ready deck already in the library */
+.ready-have { margin:0; font-size:14px; font-weight:600; color:var(--emerald); }
+.ready-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.ready-actions .link { min-height:44px; }
+/* v2.58.1: the definition / example area is its own scroll box, which resets touch-action — keep horizontal swipes for the card */
+.deck-stage .card .context-block { touch-action:pan-y; }

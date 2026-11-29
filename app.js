@@ -271,7 +271,7 @@
       if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });
     var gamesTab = !!(window.matchMedia && window.matchMedia('(max-width:720px)').matches); // phones show Games as its own tab
-    var more = $('tabMore'); if (more) more.classList.toggle('active', (gamesTab ? /^(navTest|navGrammar|navTeacher)$/ : /^(navGames|navTest|navGrammar|navTeacher)$/).test(NAV_FOR[id] || ''));
+    var more = $('tabMore'); if (more) more.classList.toggle('active', (gamesTab ? /^(navTest|navReady|navGrammar|navTeacher)$/ : /^(navGames|navTest|navReady|navGrammar|navTeacher)$/).test(NAV_FOR[id] || ''));
     if (document.body) document.body.dataset.screen = id;
     if (window.VMTips) window.VMTips.screen(id);
     var crumb = $('crumbHere');
@@ -1541,8 +1541,8 @@
     } catch (e) {}
     if ($('resumeBox')) $('resumeBox').hidden = true;
 
-    // 7. Переход на экран настройки
-    show('screen-setup');
+    // 7. v2.58.1: back Home (review for learners with words), the words screen without the learning layer
+    if (L) goHome(); else show('screen-setup');
 
     // 8. Сброс истории браузера при необходимости
     try {
@@ -1552,7 +1552,7 @@
     } catch (e) {}
 
     // 9. Фокус и выделение поля ввода для удобного ввода новых слов (кросс-браузерно для десктопа и мобильных)
-    var input = $('input');
+    var input = !L && $('input'); // v2.58.1: Home has no words box — no focus jump, no "type new words" toast
     if (input) {
       input.focus();
       try {
@@ -1567,7 +1567,7 @@
     }
     updateInputStat(true);
 
-    toast(tr('toast.newSet'), 'ok', 2200);
+    if (!L) toast(tr('toast.newSet'), 'ok', 2200);
   }
 
   function statsText() {
@@ -2488,7 +2488,7 @@
     var card = $('todayCard'), hero = $('heroBanner'); if (!card || !hero) return;
     var keys = Object.keys(library.decks).filter(function (k) { return library.decks[k].cards.length; });
     var fresh = !keys.length;
-    card.hidden = fresh; hero.hidden = true; // v2.57.3: the newcomer banner is removed — Home welcomes newcomers now
+    card.hidden = true; hero.hidden = true; // v2.58.1: «Сегодня» lives on Home only; v2.57.3: no newcomer banner // v2.57.3: the newcomer banner is removed — Home welcomes newcomers now
     if ($('cMore') && $('cMore').dataset.touched !== '1') $('cMore').open = fresh; // "no words at hand?" is open for newcomers only, unless the learner toggled it
     var dueOf = function (k) { return L.pick(library.decks[k].cards, 'due').length; };
     var key = hasDeck(state.cfg.deck) && library.decks[state.cfg.deck].cards.length ? state.cfg.deck : '';
@@ -2535,9 +2535,19 @@
     $('btnReadyBack').onclick = goHome;
     // v2.58: ready-made decks. «Add to my decks» asks for the translation language, then copies the deck into the library.
     document.querySelectorAll('[data-ready]').forEach(function (card) {
-      var add = card.querySelector('[data-ready-add]'), ask = card.querySelector('[data-ready-lang]');
-      add.onclick = function () { add.hidden = true; ask.hidden = false; var first = ask.querySelector('[data-ready-target="' + (I18N && I18N.lang() === 'uz' ? 'uz' : 'ru') + '"]'); if (first) first.focus(); };
-      card.querySelector('[data-ready-cancel]').onclick = function () { ask.hidden = true; add.hidden = false; add.focus(); };
+      var add = card.querySelector('[data-ready-add]'), ask = card.querySelector('[data-ready-lang]'), other = card.querySelector('[data-ready-other]');
+      function askLang() {
+        add.hidden = true; other.hidden = true; ask.hidden = false;
+        var first = ask.querySelector('[data-ready-target="' + (I18N && I18N.lang() === 'uz' ? 'uz' : 'ru') + '"]:not([hidden])') || ask.querySelector('[data-ready-target]:not([hidden])');
+        if (first) first.focus();
+      }
+      add.onclick = function () {
+        var have = readyHave(card.dataset.ready);
+        if (have.length) { setActiveDeck(have[0], true); goHome(); return; } // already added: open it
+        askLang();
+      };
+      other.onclick = askLang;
+      card.querySelector('[data-ready-cancel]').onclick = function () { ask.hidden = true; renderReady(); add.focus(); };
       ask.querySelectorAll('[data-ready-target]').forEach(function (b) {
         b.onclick = function () { addReadyDeck(card.dataset.ready, b.dataset.readyTarget, card); };
       });
@@ -2549,6 +2559,24 @@
     $('btnReviewAdd').onclick = function () { navigateLearning('screen-setup'); $('input').focus({ preventScroll: true }); };
   }
   var READY_NAMES = { 'sat-1': 'SAT Most Frequent Words — Ed. 1' };
+  // Keys of the library decks made from a ready deck (one per translation language).
+  function readyHave(id) {
+    return Object.keys(library.decks).filter(function (k) { var d = library.decks[k]; return d.source === 'en' && d.name === READY_NAMES[id]; });
+  }
+  // v2.58.1: a ready deck already in the library says so, opens it, and can still be added with the other translation.
+  function renderReady() {
+    document.querySelectorAll('[data-ready]').forEach(function (card) {
+      var have = readyHave(card.dataset.ready), targets = have.map(function (k) { return library.decks[k].target; });
+      var line = card.querySelector('[data-ready-have]'), add = card.querySelector('[data-ready-add]'), other = card.querySelector('[data-ready-other]');
+      if (!card.querySelector('[data-ready-lang]').hidden) return; // the language question is open: leave it
+      line.hidden = !have.length;
+      line.textContent = have.length ? tr('ready.have', { l: targets.map(function (t) { return langByCode(t).label; }).join(', ') }) : '';
+      add.hidden = false;
+      add.textContent = tr(have.length ? 'ready.open' : 'ready.add');
+      other.hidden = !have.length || targets.length >= 2;
+      card.querySelectorAll('[data-ready-target]').forEach(function (b) { b.hidden = targets.indexOf(b.dataset.readyTarget) >= 0; });
+    });
+  }
   function addReadyDeck(id, target, card) {
     var name = READY_NAMES[id], buttons = card.querySelectorAll('button');
     var have = Object.keys(library.decks).find(function (k) { var d = library.decks[k]; return d.source === 'en' && d.target === target && d.name === name; });
@@ -2566,7 +2594,7 @@
       });
       persistLibrary(); renderSideDecks();
       toast(tr('ready.added', { n: name, c: data.words.length }), 'ok', 3500);
-      card.querySelector('[data-ready-lang]').hidden = true; card.querySelector('[data-ready-add]').hidden = false;
+      card.querySelector('[data-ready-lang]').hidden = true; renderReady();
       goHome();
     }).catch(function () { toast(tr('ready.err'), 'err', 5000); })
       .then(function () { buttons.forEach(function (b) { b.disabled = false; }); });
@@ -3077,6 +3105,7 @@
     if (id === 'screen-games') { renderArcade(); loadArcade(); }
     if (id === 'screen-library') renderLibrary();
     if (id === 'screen-review') renderReview();
+    if (id === 'screen-decks') renderReady();
     if (id === 'screen-test') { resetTest(); if (games) games.refresh(); }
     if (id === 'screen-progress') renderProgress();
     if (id === 'screen-grammar') { drill = null; renderGrammar(); if (grammarTab === 'course' && course) course.open(); }
@@ -4403,6 +4432,7 @@
     renderDaily();
     if ($('screen-library').classList.contains('active')) renderLibrary();
     if ($('screen-review').classList.contains('active')) renderReview(); // v2.57.9: the review banner follows the interface language
+    if ($('screen-decks').classList.contains('active')) renderReady();
     if ($('screen-test').classList.contains('active') && !lexical) fillQuizDecks();
     if ($('screen-progress').classList.contains('active')) renderProgress();
     if ($('screen-grammar').classList.contains('active')) renderGrammar();

@@ -884,7 +884,7 @@
     } catch (e) {}
 
     show('screen-train');
-    $('topPill').hidden = false;
+    $('topPill').hidden = true; // v2.57.6: the "N cards" pill is no longer shown in the top bar (the count stays for the session)
     $('topPill').textContent = trn('pill.cards', state.cards.length);
     nextCard(true);
     startTimer();

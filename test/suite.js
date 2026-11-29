@@ -251,7 +251,7 @@ function mockRes() {
   // Test 14: btnNewSetTrain in stage-tools resets training, cleans storage, and activates setup screen
   domListeners['btnDemo:click']();
   assert.strictEqual(classStore['screen-train'].has('active'), true, 'training screen must be active');
-  assert.strictEqual(mockElements['topPill'].hidden, false, 'topPill must be shown in training');
+  assert.strictEqual(mockElements['topPill'].hidden, true, 'v2.57.6: the card-count pill stays hidden in training');
   assert(storage.getItem('wordloop.session') !== null, 'training session must be stored in localStorage');
 
   domListeners['btnNewSetTrain:click']();

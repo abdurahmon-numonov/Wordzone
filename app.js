@@ -1351,18 +1351,23 @@
     lastStats[id] = s;
   }
 
+  // Cards still to go in this round. A forgotten card goes back into the queue while it is still the current one:
+  // count it once, so «В очереди» and the bar stay put after «Не помню» (v2.57.8).
+  function roundLeft() {
+    var cur = state.current, back = cur && state.roundQueue.indexOf(cur.id) >= 0;
+    return state.roundQueue.length + (cur && !back ? 1 : 0);
+  }
   function renderStats() {
     setStat('stRound', state.round);
     setStat('stKnown', state.known);
     setStat('stForgot', state.forgot);
     setStat('stAcc', state.answers ? Math.round((state.known / state.answers) * 100) + '%' : '—');
-    setStat('stLeft', state.roundQueue.length + (state.current ? 1 : 0));
+    setStat('stLeft', roundLeft());
 
     /* Прогресс-бар раунда: сколько карточек уже закрыто в этом круге */
     var rb = $('roundBar');
     if (rb && rb.style) {
-      var left = state.roundQueue.length + (state.current ? 1 : 0);
-      var done = Math.max(0, state.roundTotal - left);
+      var done = Math.max(0, state.roundTotal - roundLeft());
       rb.style.width = (state.roundTotal ? Math.round((done / state.roundTotal) * 100) : 0) + '%';
     }
   }

@@ -1453,6 +1453,8 @@ run.server(server);
     await hp.click('#btnReviewGames'); await hp.locator('#screen-games.active').waitFor();
     await hp.click('#logoHome'); await hp.locator('#screen-review.active').waitFor();
     await hp.click('#btnReviewAdd'); await hp.locator('#screen-setup.active').waitFor();
+    await hp.click('#navReady'); await hp.locator('#screen-decks.active').waitFor(); // v2.57.2: ready decks from the menu, words or not
+    assert(await hp.locator('#navReady').getAttribute('aria-current'), 'the menu marks Ready-made decks as current');
     await hp.click('#navHome'); await hp.click('#btnReviewCards');
     await hp.locator('#screen-train.active').waitFor();
     await hc.close();

@@ -257,7 +257,7 @@
 
   /* ---------------- utils ---------------- */
 
-  var NAV_FOR = { 'screen-start': 'navHome', 'screen-review': 'navHome', 'screen-decks': 'navHome', 'screen-setup': 'navStudy', 'screen-library': 'navLibrary', 'screen-games': 'navGames', 'screen-test': 'navTest', 'screen-progress': 'navProgress', 'screen-grammar': 'navGrammar', 'screen-teacher': 'navTeacher' };
+  var NAV_FOR = { 'screen-start': 'navHome', 'screen-review': 'navHome', 'screen-decks': 'navReady', 'screen-setup': 'navStudy', 'screen-library': 'navLibrary', 'screen-games': 'navGames', 'screen-test': 'navTest', 'screen-progress': 'navProgress', 'screen-grammar': 'navGrammar', 'screen-teacher': 'navTeacher' };
   var CRUMB_FOR = { 'screen-start': 'nav.home', 'screen-review': 'nav.home', 'screen-decks': 'ready.h1', 'screen-setup': 'nav.study', 'screen-library': 'nav.library', 'screen-games': 'nav.games', 'screen-test': 'nav.test', 'screen-progress': 'nav.progress', 'screen-grammar': 'nav.grammar', 'screen-teacher': 'nav.teacher', 'screen-train': 'crumb.train', 'screen-loading': 'crumb.loading' };
   function updateShell(id) {
     document.querySelectorAll('.nav-link').forEach(function (b) {
@@ -2526,6 +2526,7 @@
     $('readyH1').tabIndex = -1;
     $('btnStartReady').onclick = function () { navigateLearning('screen-decks'); $('readyH1').focus({ preventScroll: true }); };
     $('btnReadyBack').onclick = goHome;
+    $('navReady').onclick = function () { navigateLearning('screen-decks'); $('readyH1').focus({ preventScroll: true }); }; // v2.57.2: ready decks are always one click away
     $('btnReviewCards').onclick = function () { var d = todayKey && library.decks[todayKey]; if (d) practiceDeck(d, L.pick(d.cards, 'due').length ? 'due' : 'all'); };
     $('btnReviewTest').onclick = function () { $('navTest').click(); };
     $('btnReviewGames').onclick = function () { $('navGames').click(); };

@@ -1378,3 +1378,17 @@ html[data-land="review"] #screen-start { display:none; } /* learners never see t
 .test-top .quiz-empty:not([hidden]) { margin:0 0 14px; }
 .test-back { display:inline-flex; align-items:center; min-height:44px; margin:-6px 0 6px; font-size:15px; }
 .game-tile.tile-quiz { background:linear-gradient(135deg,#173a57,#276a8e); }
+
+/* ---------- v2.57.7: simpler practice controls — one button before the flip, two after, a quiet row below ---------- */
+#screen-train #rowHidden { display:grid; grid-template-columns:1fr; max-width:520px; margin-inline:auto; width:100%; }
+#screen-train #rowShown { grid-template-columns:1fr 1fr; max-width:520px; margin-inline:auto; width:100%; }
+#screen-train .answer-row .btn.big { min-height:56px; font-size:16px; }
+#screen-train .stage-tools { display:flex; justify-content:center; gap:10px; }
+#screen-train .stage-tools .chip-btn, #screen-train .tools-more > .chip-btn { width:auto; min-height:44px; padding:8px 18px; font-size:14px; }
+.tools-item:disabled { opacity:.45; cursor:not-allowed; }
+.tools-item:disabled:hover { background:none; }
+@media (max-width:520px) {
+  #screen-train .stage-tools { display:flex; }
+  #screen-train .stage-tools .chip-btn, #screen-train .tools-more > .chip-btn { flex:1 1 0; }
+  .tools-menu { left:0; right:auto; translate:none; }
+}

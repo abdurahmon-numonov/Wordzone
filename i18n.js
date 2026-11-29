@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.57.6'; // the one place the shown version lives (footer)
+  var VERSION = '2.57.8'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -190,6 +190,8 @@
     'today.add': ['Добавить слова ↓', 'Add words ↓', "So'z qo'shish ↓"],
     // v2.57: home — two ways to begin (newcomers), review first (learners with words)
     'nav.home': ['Главная', 'Home', 'Bosh sahifa'],
+    'btn.no': ['Не помню', "Don't remember", 'Eslay olmadim'],
+    'btn.yes': ['Помню', 'Remember', 'Eslayman'],
     'test.back': ['← Все тесты и игры', '← All tests and games', "← Barcha testlar va o'yinlar"],
     'test.tileSub': ['Четыре варианта, один верный ответ', 'Four options, one right answer', "To'rt variant, bitta to'g'ri javob"],
     'start.h1': ['С чего начнём?', 'Where do you want to start?', 'Nimadan boshlaymiz?'],

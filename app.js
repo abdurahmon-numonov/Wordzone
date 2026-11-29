@@ -1351,18 +1351,23 @@
     lastStats[id] = s;
   }
 
+  // Cards still to go in this round. A forgotten card goes back into the queue while it is still the current one:
+  // count it once, so «В очереди» and the bar stay put after «Не помню» (v2.57.8).
+  function roundLeft() {
+    var cur = state.current, back = cur && state.roundQueue.indexOf(cur.id) >= 0;
+    return state.roundQueue.length + (cur && !back ? 1 : 0);
+  }
   function renderStats() {
     setStat('stRound', state.round);
     setStat('stKnown', state.known);
     setStat('stForgot', state.forgot);
     setStat('stAcc', state.answers ? Math.round((state.known / state.answers) * 100) + '%' : '—');
-    setStat('stLeft', state.roundQueue.length + (state.current ? 1 : 0));
+    setStat('stLeft', roundLeft());
 
     /* Прогресс-бар раунда: сколько карточек уже закрыто в этом круге */
     var rb = $('roundBar');
     if (rb && rb.style) {
-      var left = state.roundQueue.length + (state.current ? 1 : 0);
-      var done = Math.max(0, state.roundTotal - left);
+      var done = Math.max(0, state.roundTotal - roundLeft());
       rb.style.width = (state.roundTotal ? Math.round((done / state.roundTotal) * 100) : 0) + '%';
     }
   }
@@ -4671,7 +4676,7 @@
     var toolsMenu = $('toolsMenu'), toolsBtn = $('btnToolsMore');
     var setToolsMenu = function (open, focusBtn) {
       toolsMenu.hidden = !open; toolsBtn.setAttribute('aria-expanded', String(open));
-      if (open) { var first = toolsMenu.querySelector('button:not([hidden])'); if (first) first.focus(); }
+      if (open) { var first = toolsMenu.querySelector('button:not([hidden]):not(:disabled)'); if (first) first.focus(); }
       else if (focusBtn) toolsBtn.focus();
     };
     toolsBtn.addEventListener('click', function () { setToolsMenu(toolsMenu.hidden); });
@@ -4682,7 +4687,7 @@
     }, true);
     toolsMenu.addEventListener('keydown', function (e) {
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      var items = [].slice.call(toolsMenu.querySelectorAll('button')).filter(function (b) { return b.offsetParent; });
+      var items = [].slice.call(toolsMenu.querySelectorAll('button')).filter(function (b) { return b.offsetParent && !b.disabled; });
       var i = items.indexOf(document.activeElement); e.preventDefault();
       items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
     });

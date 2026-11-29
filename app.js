@@ -4671,7 +4671,7 @@
     var toolsMenu = $('toolsMenu'), toolsBtn = $('btnToolsMore');
     var setToolsMenu = function (open, focusBtn) {
       toolsMenu.hidden = !open; toolsBtn.setAttribute('aria-expanded', String(open));
-      if (open) { var first = toolsMenu.querySelector('button:not([hidden])'); if (first) first.focus(); }
+      if (open) { var first = toolsMenu.querySelector('button:not([hidden]):not(:disabled)'); if (first) first.focus(); }
       else if (focusBtn) toolsBtn.focus();
     };
     toolsBtn.addEventListener('click', function () { setToolsMenu(toolsMenu.hidden); });
@@ -4682,7 +4682,7 @@
     }, true);
     toolsMenu.addEventListener('keydown', function (e) {
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      var items = [].slice.call(toolsMenu.querySelectorAll('button')).filter(function (b) { return b.offsetParent; });
+      var items = [].slice.call(toolsMenu.querySelectorAll('button')).filter(function (b) { return b.offsetParent && !b.disabled; });
       var i = items.indexOf(document.activeElement); e.preventDefault();
       items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
     });

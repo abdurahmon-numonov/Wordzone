@@ -1392,3 +1392,16 @@ html[data-land="review"] #screen-start { display:none; } /* learners never see t
   #screen-train .stage-tools .chip-btn, #screen-train .tools-more > .chip-btn { flex:1 1 0; }
   .tools-menu { left:0; right:auto; translate:none; }
 }
+
+/* ---------- v2.58: ready-made decks ---------- */
+.ready-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr)); gap:18px; margin:8px 0 28px; }
+.ready-deck { display:flex; flex-direction:column; gap:10px; padding:26px 26px 24px; border:1px solid var(--stroke); border-radius:22px; background:var(--surface); }
+.ready-meta { margin:0; font:600 11.5px var(--font-mono, ui-monospace, monospace); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.ready-t { margin:0; font:500 clamp(22px,2.2vw,28px)/1.18 var(--font-display); letter-spacing:-.015em; color:var(--text); text-wrap:balance; }
+.ready-d { margin:0; max-width:46ch; font-size:15px; line-height:1.5; color:var(--muted); }
+.ready-actions { margin-top:6px; }
+.ready-actions .btn, .ready-lang-btns .btn { min-height:44px; }
+.ready-lang { margin-top:6px; padding-top:14px; border-top:1px solid var(--stroke); }
+.ready-ask { margin:0 0 10px; font-weight:600; color:var(--text); }
+.ready-lang-btns { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.ready-lang-btns .link { min-height:44px; }

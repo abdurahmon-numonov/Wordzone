@@ -2533,11 +2533,43 @@
     $('readyH1').tabIndex = -1;
     $('btnStartReady').onclick = function () { navigateLearning('screen-decks'); $('readyH1').focus({ preventScroll: true }); };
     $('btnReadyBack').onclick = goHome;
+    // v2.58: ready-made decks. «Add to my decks» asks for the translation language, then copies the deck into the library.
+    document.querySelectorAll('[data-ready]').forEach(function (card) {
+      var add = card.querySelector('[data-ready-add]'), ask = card.querySelector('[data-ready-lang]');
+      add.onclick = function () { add.hidden = true; ask.hidden = false; var first = ask.querySelector('[data-ready-target="' + (I18N && I18N.lang() === 'uz' ? 'uz' : 'ru') + '"]'); if (first) first.focus(); };
+      card.querySelector('[data-ready-cancel]').onclick = function () { ask.hidden = true; add.hidden = false; add.focus(); };
+      ask.querySelectorAll('[data-ready-target]').forEach(function (b) {
+        b.onclick = function () { addReadyDeck(card.dataset.ready, b.dataset.readyTarget, card); };
+      });
+    });
     $('navReady').onclick = function () { navigateLearning('screen-decks'); $('readyH1').focus({ preventScroll: true }); }; // v2.57.2: ready decks are always one click away
     $('btnReviewCards').onclick = function () { var d = todayKey && library.decks[todayKey]; if (d) practiceDeck(d, L.pick(d.cards, 'due').length ? 'due' : 'all'); };
     $('btnReviewTest').onclick = function () { $('navTest').click(); };
     $('btnReviewGames').onclick = function () { $('navGames').click(); };
     $('btnReviewAdd').onclick = function () { navigateLearning('screen-setup'); $('input').focus({ preventScroll: true }); };
+  }
+  var READY_NAMES = { 'sat-1': 'SAT Most Frequent Words — Ed. 1' };
+  function addReadyDeck(id, target, card) {
+    var name = READY_NAMES[id], buttons = card.querySelectorAll('button');
+    var have = Object.keys(library.decks).find(function (k) { var d = library.decks[k]; return d.source === 'en' && d.target === target && d.name === name; });
+    if (have) { toast(tr('ready.exists'), 'ok', 3000); setActiveDeck(have, true); goHome(); return; }
+    if (!deckRoom()) { noRoom(); return; }
+    buttons.forEach(function (b) { b.disabled = true; });
+    toast(tr('ready.loading'), 'ok', 1500);
+    fetch('decks/' + id + '.json?v=' + ASSET_V).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (data) {
+      var col = data.targets.indexOf(target) + 4; // word, pos, definition, example, ru, uz
+      var key = createDeck(name, data.source, target);
+      if (!key) return;
+      var now = Date.now();
+      library.decks[key].cards = data.words.map(function (w) {
+        return { original: w[0], translation: w[col], hint: '', definition: w[2], examples: [w[3]], streak: 0, fails: 0, added: now };
+      });
+      persistLibrary(); renderSideDecks();
+      toast(tr('ready.added', { n: name, c: data.words.length }), 'ok', 3500);
+      card.querySelector('[data-ready-lang]').hidden = true; card.querySelector('[data-ready-add]').hidden = false;
+      goHome();
+    }).catch(function () { toast(tr('ready.err'), 'err', 5000); })
+      .then(function () { buttons.forEach(function (b) { b.disabled = false; }); });
   }
   // The first screen. A shared deck or a homework link keeps its own flow on the words screen.
   function land() {

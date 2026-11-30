@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.59.2'; // the one place the shown version lives (footer)
+  var VERSION = '2.59.3'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -207,6 +207,7 @@
     // v2.58: the first ready-made deck
     'ready.sub': ['Выбери колоду — она появится в «Моей библиотеке» с переводом на твой язык.', 'Pick a deck — it lands in “My library” with translations in your language.', "To'plamni tanlang — u «Mening kutubxonam»ga sizning tilingizdagi tarjima bilan qo'shiladi."],
     'ready.sat1D': ['500 самых частых слов SAT: определение, пример и перевод.', '500 high-frequency SAT words with a definition, an example and a translation.', "SAT'dagi eng ko'p uchraydigan 500 so'z: ta'rif, misol va tarjima."],
+    'ready.ielts1D': ['91 слово для описания графиков, таблиц, процессов и карт: определение, пример и перевод.', '91 words for describing graphs, tables, processes and maps, each with a definition, an example and a translation.', "Grafik, jadval, jarayon va xaritalarni tasvirlash uchun 91 ta so'z: ta'rif, misol va tarjima."],
     'ready.add': ['Добавить себе', 'Add to my decks', "O'zimga qo'shish"],
     'ready.askLang': ['На какой язык переводить слова?', 'Translate the words into which language?', "So'zlar qaysi tilga tarjima qilinsin?"],
     'ready.cancel': ['Отмена', 'Cancel', 'Bekor qilish'],

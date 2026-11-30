@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.58.1'; // the one place the shown version lives (footer)
+  var VERSION = '2.59.0'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -321,6 +321,15 @@
     'soar.wrong': ['«{a}» — это {b}', '“{a}” is {b}', '«{a}» — bu {b}'],
     'soar.ground': ['Не касайся земли!', 'Don\'t touch the ground!', 'Yerga tegmang!'],
     'soar.canvas': ['Игровое поле: бумажный самолётик и ворота со словами', 'Game field: a paper plane and gates with words', "O'yin maydoni: qog'oz samolyot va so'zli darvozalar"],
+    'game.stage': ['Этап {n}', 'Stage {n}', '{n}-bosqich'],
+    'game.reached': ['Этап: {n} из {m}', 'Stage reached: {n} of {m}', 'Bosqich: {n} / {m}'],
+    'game.stagesHint': ['Каждые 10 верных ответов — новый этап.', 'Every 10 right answers unlock a new stage.', "Har 10 ta to'g'ri javob — yangi bosqich."],
+    'soar.stage2': ['закат: ворота двигаются', 'sunset: the gates move', "shom: darvozalar harakatlanadi"],
+    'soar.stage3': ['ночь: ворота идут парами', 'night: gates come in pairs', "tun: darvozalar juft-juft keladi"],
+    'slice.stage2': ['слова летят парами', 'words fly in pairs', "so'zlar juft-juft uchadi"],
+    'slice.stage3': ['осторожно: слово с ошибкой', 'careful: a misspelt word', "ehtiyot bo'ling: xato yozilgan so'z"],
+    'slice.stage4': ['быстрее и короче', 'faster, shorter flights', "tezroq va qisqaroq"],
+    'slice.typo': ['«{a}» — с ошибкой, правильно: {b}', '“{a}” is misspelt — it’s {b}', "«{a}» xato yozilgan, to'g'risi: {b}"],
     'slice.title': ['Разрежь слово', 'Slice the word', "So'zni kes"],
     'slice.how': ['Наверху перевод, снизу взлетают слова. Проведи пальцем по нужному и разрежь его. Можно кликнуть по слову или нажать его цифру.', 'A translation is shown at the top, words fly up from below. Swipe through the right one to slice it. You can also click a word or press its number.', "Tepada tarjima, pastdan so'zlar uchib chiqadi. To'g'risini barmog'ingiz bilan kesing. So'zni bosish yoki uning raqamini bosish ham mumkin."],
     'slice.find': ['Разрежь перевод:', 'Slice the word for:', 'Tarjimasini kesing:'],

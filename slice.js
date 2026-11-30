@@ -13,21 +13,51 @@
 
   /* ---------------- pure rules ---------------- */
   var HEARTS = 3, short = S.short, usable = S.usable, multiplier = S.multiplier, points = S.points;
+  // v2.59 stages, every 10 right cuts: 1 — one by one; 2 — tiles fly in pairs; 3 — a misspelt copy of the right
+  // word comes along (don't cut it); 4 — faster, shorter flights.
+  var SLICE_STAGES = 4;
+  function stage(right) { return S.stage(right, SLICE_STAGES); }
   // Pace by the number of right cuts in this run: stronger gravity (a faster toss), a 4th tile later, tighter timing.
-  function tuning(passed, slow) {
+  function tuning(passed, slow, st) {
     var t = Math.min(1, passed / 25) * (slow ? 0.6 : 1);
     return {
-      gravity: 1.15 + 0.75 * t,           // field heights per second²
+      gravity: (1.15 + 0.75 * t) * ((st || 1) >= 4 ? (slow ? 1.15 : 1.3) : 1), // field heights per second²
       tiles: !slow && passed >= 8 ? 4 : 3, // tiles in one toss
-      stagger: 0.42 - 0.2 * t              // seconds between tiles of one toss
+      stagger: 0.42 - 0.2 * t,             // seconds between tiles of one toss
+      pairs: (st || 1) >= 2,               // stage 2+: two tiles leave together
+      decoy: (st || 1) >= 3                // stage 3+: a misspelt copy of the right word
     };
   }
+  // A misspelling of a word: two inner letters swapped, a letter doubled, or one vowel changed.
+  // Null when the word is too short, has spaces, or every try matches a real word in `avoid`.
+  function typo(word, rng, avoid) {
+    rng = rng || Math.random; word = String(word || '');
+    if (word.length < 4 || /\s/.test(word)) return null;
+    var low = word.toLowerCase(), taken = (avoid || []).map(function (w) { return String(w).toLowerCase(); });
+    var vowels = { a: 'e', e: 'i', i: 'e', o: 'u', u: 'o' };
+    for (var tries = 0; tries < 12; tries++) {
+      var kind = Math.floor(rng() * 3), i = 1 + Math.floor(rng() * (word.length - 2)), out = null;
+      if (kind === 0 && word[i] !== word[i + 1] && i + 1 < word.length - 0) out = word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2);
+      else if (kind === 1 && /[^aeiouy]/i.test(word[i]) && word[i] !== word[i - 1] && word[i] !== word[i + 1]) out = word.slice(0, i + 1) + word[i] + word.slice(i + 1);
+      else if (kind === 2) {
+        for (var k = 0; k < word.length; k++) {
+          var j = (i + k) % word.length, v = vowels[word[j].toLowerCase()];
+          if (j > 0 && v) { out = word.slice(0, j) + (word[j] === word[j].toUpperCase() ? v.toUpperCase() : v) + word.slice(j + 1); break; }
+        }
+      }
+      if (out && out.toLowerCase() !== low && taken.indexOf(out.toLowerCase()) < 0) return out;
+    }
+    return null;
+  }
   // One toss: the meaning to look for and the tiles (the right word plus different wrong ones), shuffled.
-  function makeVolley(cards, recent, count, rng) {
-    rng = rng || Math.random;
+  // opts.level (0…1): how alike the wrong words look; opts.decoy: one tile is a misspelt copy of the right word.
+  function makeVolley(cards, recent, count, rng, opts) {
+    rng = rng || Math.random; opts = opts || {};
     var card = S.pickCard(cards, recent, rng), words = [short(card.original)], picked = [card];
-    for (var tries = 0; words.length < count && tries < 40; tries++) {
-      var d = S.pickDistractor(cards, card, rng);
+    var fake = opts.decoy ? typo(words[0], rng, cards.map(function (c) { return short(c.original); })) : null;
+    var want = fake ? count - 1 : count;
+    for (var tries = 0; words.length < want && tries < 40; tries++) {
+      var d = S.pickDistractor(cards, card, rng, opts.level);
       if (!d || picked.indexOf(d) >= 0) continue;
       var w = short(d.original);
       if (words.some(function (x) { return x.toLowerCase() === w.toLowerCase(); })) continue;
@@ -35,6 +65,7 @@
     }
     if (words.length < 2) return null;
     var tiles = words.map(function (w, i) { return { word: w, right: i === 0 }; });
+    if (fake) tiles.push({ word: fake, right: false, decoy: true });
     for (var i = tiles.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)), t = tiles[i]; tiles[i] = tiles[j]; tiles[j] = t; }
     tiles.forEach(function (t, k) { t.key = k + 1; });
     return { card: card, prompt: short(card.translation, 40), tiles: tiles };
@@ -59,7 +90,7 @@
     return false;
   }
 
-  var rules = { HEARTS: HEARTS, tuning: tuning, makeVolley: makeVolley, launch: launch, segmentHits: segmentHits };
+  var rules = { HEARTS: HEARTS, tuning: tuning, stage: stage, typo: typo, makeVolley: makeVolley, launch: launch, segmentHits: segmentHits };
 
   /* ---------------- the game on the page ---------------- */
   function mount(api) {
@@ -98,7 +129,7 @@
     function resetRun() {
       var d = api.deck();
       g = { cards: usable(d && d.cards), mode: 'ready', hearts: HEARTS, score: 0, combo: 0, best: store.best || 0, passed: 0,
-        right: 0, wrong: 0, missed: [], graded: [], recent: [], volley: null, tiles: [], queue: [], wait: 0, t: 0, slow: 0, newBest: false };
+        right: 0, wrong: 0, missed: [], graded: [], recent: [], volley: null, tiles: [], queue: [], wait: 0, t: 0, slow: 0, newBest: false, stage: 1 };
       parts = []; floats = []; halves = []; blade = []; shake = 0;
     }
     function size() {
@@ -134,9 +165,16 @@
       prompt.hidden = !v || g.mode === 'ready' || g.mode === 'over';
     }
     var bannerTimer = 0;
-    function showBanner(text, kind) {
+    function showBanner(text, kind, ms) {
       banner.textContent = text; banner.className = 'so-banner ' + (kind || ''); banner.hidden = false;
-      clearTimeout(bannerTimer); bannerTimer = setTimeout(function () { banner.hidden = true; }, kind === 'bad' ? 1700 : 700);
+      clearTimeout(bannerTimer); bannerTimer = setTimeout(function () { banner.hidden = true; }, ms || (kind === 'bad' ? 1700 : 700));
+    }
+    function checkStage() {
+      var s = stage(g.right);
+      if (s <= g.stage) return;
+      g.stage = s;
+      showBanner(tr('game.stage', { n: s }) + ' · ' + tr(['', '', 'slice.stage2', 'slice.stage3', 'slice.stage4'][s]), 'stage', 1900);
+      if (api.fx) api.fx('crit');
     }
     function panelReady() {
       panel.textContent = ''; panel.hidden = false; panel.className = 'so-panel ready';
@@ -148,7 +186,7 @@
       var slowWrap = el('label', 'so-slow'), slow = el('input'); slow.type = 'checkbox'; slow.checked = !!store.slow;
       slow.addEventListener('change', function () { store.slow = slow.checked; saveStore(); });
       slowWrap.append(slow, document.createTextNode(' ' + tr('soar.slow')));
-      panel.append(h, how, row, slowWrap, stats);
+      panel.append(h, how, el('p', 'so-stages', tr('game.stagesHint')), row, slowWrap, stats);
       if (!g.cards || g.cards.length < 4) { play.disabled = true; how.textContent = tr('soar.need'); }
     }
     function panelPaused() {
@@ -164,7 +202,7 @@
       panel.textContent = ''; panel.hidden = false; panel.className = 'so-panel over' + (g.newBest ? ' record' : '');
       var h = el('h2', 'so-title', tr(g.newBest ? 'soar.newBest' : 'slice.over')); h.id = 'slTitle'; panel.setAttribute('aria-labelledby', 'slTitle');
       var big = el('p', 'so-final'); big.append(el('strong', '', String(g.score)), el('span', '', tr('soar.points')));
-      panel.append(h, big, el('p', 'so-sum', tr('soar.summary', { r: g.right, w: g.wrong, b: Math.max(g.best, g.score) })));
+      panel.append(h, big, el('p', 'so-sum', tr('soar.summary', { r: g.right, w: g.wrong, b: Math.max(g.best, g.score) })), el('p', 'so-stage-got', tr('game.reached', { n: g.stage, m: SLICE_STAGES })));
       if (g.missed.length) {
         var list = el('ul', 'so-missed'); list.setAttribute('aria-label', tr('soar.review'));
         g.missed.slice(-5).forEach(function (c) { var li = el('li'); li.append(el('strong', '', short(c.original)), el('span', '', ' — ' + short(c.translation, 40))); list.appendChild(li); });
@@ -209,12 +247,12 @@
 
     // ---- tosses
     function nextVolley() {
-      var tune = tuning(g.passed, g.slow);
-      var v = S && makeVolley(g.cards, g.recent, tune.tiles, Math.random);
+      var tune = tuning(g.passed, g.slow, g.stage);
+      var v = S && makeVolley(g.cards, g.recent, tune.tiles, Math.random, { level: S.hardness(g.right), decoy: tune.decoy });
       if (!v) { finish(); return; }
       g.volley = v; g.resolved = false;
       g.recent.push(v.card); if (g.recent.length > Math.min(4, g.cards.length - 2)) g.recent.shift();
-      g.queue = v.tiles.map(function (t, i) { return { tile: t, at: i * tune.stagger }; });
+      g.queue = v.tiles.map(function (t, i) { return { tile: t, at: tune.pairs ? Math.floor(i / 2) * tune.stagger * 1.7 : i * tune.stagger }; });
       g.tiles = []; g.vt = 0;
       setPrompt();
       keysLive.textContent = v.tiles.map(function (t) { return t.key + ' ' + t.word; }).join(', ');
@@ -245,6 +283,7 @@
         if (g.combo % 5 === 0) showBanner(tr('soar.streak', { n: g.combo }), 'ok');
         grade(v.card, true);
         scoreEl.classList.remove('bump'); void scoreEl.offsetWidth; scoreEl.classList.add('bump');
+        checkStage();
       } else {
         miss(t);
       }
@@ -259,7 +298,7 @@
       if (!motionOff()) shake = 0.35;
       if (navigator.vibrate && !motionOff()) { try { navigator.vibrate(40); } catch (e) {} }
       if (api.fx) api.fx('bad');
-      showBanner(tr('soar.wrong', { a: v.prompt, b: short(v.card.original) }), 'bad');
+      showBanner(t && t.decoy ? tr('slice.typo', { a: t.word, b: short(v.card.original) }) : tr('soar.wrong', { a: v.prompt, b: short(v.card.original) }), 'bad');
       if (t) burst(fx(t.x), fy(t.y), motionOff() ? 6 : 14, ['#ff6b6b', '#ffd9de']);
       grade(v.card, false);
       if (g.hearts <= 0) setTimeout(finish, 450);
@@ -278,12 +317,14 @@
       g.t += dt;
       if (g.mode !== 'play') return;
       if (!g.volley) { g.wait -= dt; if (g.wait <= 0) nextVolley(); return; }
-      var tune = tuning(g.passed, g.slow), grav = tune.gravity;
+      var tune = tuning(g.passed, g.slow, g.stage), grav = tune.gravity;
       g.vt += dt;
       while (g.queue.length && g.queue[0].at <= g.vt) {
-        var q = g.queue.shift(), L = launch(grav, Math.random, g.tiles.length, g.volley.tiles.length);
+        var q = g.queue.shift(), n = g.volley.tiles.length, k = g.tiles.length;
+        // a pair leaves together from the two outer lanes, so the two tiles never cover each other on a phone
+        var L = launch(grav, Math.random, tune.pairs ? (k % 2 ? n - 1 : 0) : k, n);
         ctx.font = fontFor();
-        g.tiles.push({ word: q.tile.word, right: q.tile.right, key: q.tile.key, x: L.x, y: L.y, vx: L.vx, vy: L.vy, rot: (Math.random() - 0.5) * 0.2, spin: (Math.random() - 0.5) * 0.6, state: 'fly', alpha: 1, tw: ctx.measureText(q.tile.word).width });
+        g.tiles.push({ word: q.tile.word, right: q.tile.right, decoy: q.tile.decoy, key: q.tile.key, x: L.x, y: L.y, vx: L.vx, vy: L.vy, rot: (Math.random() - 0.5) * 0.2, spin: (Math.random() - 0.5) * 0.6, state: 'fly', alpha: 1, tw: ctx.measureText(q.tile.word).width });
       }
       g.tiles.forEach(function (t) {
         var k = t.state === 'fade' ? 1.6 : 1;
@@ -444,7 +485,7 @@
       // for tests: the run as plain data, and a way to cut the right (or a wrong) tile of the current toss
       _state: function () {
         return { mode: g.mode, score: g.score, hearts: g.hearts, combo: g.combo, right: g.right, wrong: g.wrong,
-          prompt: g.volley && g.volley.prompt, inAir: g.tiles.filter(function (t) { return t.state === 'fly'; }).length,
+          prompt: g.volley && g.volley.prompt, stage: g.stage, words: g.volley ? g.volley.tiles.map(function (t) { return t.word + (t.right ? '*' : t.decoy ? '~' : ''); }) : [], inAir: g.tiles.filter(function (t) { return t.state === 'fly'; }).length,
           tiles: g.tiles.filter(function (t) { return t.state === 'fly'; }).map(function (t) { var b = tileBox(t); return { word: t.word, key: t.key, right: t.right, x: b.x, y: b.y }; }) };
       },
       _answer: function (ok) {
@@ -452,9 +493,9 @@
         if (!g.volley || g.resolved) { g.tiles = []; g.queue = []; nextVolley(); } // a fresh toss
         var v = g.volley; if (!v) return false;
         while (g.queue.length) { // launch the rest of the toss at once
-          var q = g.queue.shift(), L = launch(tuning(g.passed, g.slow).gravity, Math.random, g.tiles.length, v.tiles.length);
+          var q = g.queue.shift(), L = launch(tuning(g.passed, g.slow, g.stage).gravity, Math.random, g.tiles.length, v.tiles.length);
           ctx.font = fontFor();
-          g.tiles.push({ word: q.tile.word, right: q.tile.right, key: q.tile.key, x: L.x, y: 0.5, vx: 0, vy: 0, rot: 0, spin: 0, state: 'fly', alpha: 1, tw: ctx.measureText(q.tile.word).width });
+          g.tiles.push({ word: q.tile.word, right: q.tile.right, decoy: q.tile.decoy, key: q.tile.key, x: L.x, y: 0.5, vx: 0, vy: 0, rot: 0, spin: 0, state: 'fly', alpha: 1, tw: ctx.measureText(q.tile.word).width });
         }
         var tile = null;
         g.tiles.forEach(function (t) { if (!tile && t.state === 'fly' && t.right === !!ok) tile = t; });

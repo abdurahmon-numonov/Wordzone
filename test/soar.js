@@ -58,5 +58,30 @@ for (let i = 0; i < 300; i++) {
   assert.equal(R.gateAt(L.top, L), 'top'); assert.equal(R.gateAt(L.bottom, L), 'bottom');
   assert.equal(R.gateAt((L.top + L.bottom) / 2, L), null, 'the divider is a wall');
 }
+// v2.59 stages: every 10 right answers, capped at 3; they never go back
+assert.deepEqual([0, 9, 10, 19, 20, 99].map(n => R.stage(n)), [1, 1, 2, 2, 3, 3]);
+assert.equal(R.hardness(0), 0); assert.equal(R.hardness(15), 0.5); assert.equal(R.hardness(90), 1);
+// moving gates (stage 2+): the pair drifts but always stays inside the field
+const r4 = rng(4);
+for (let i = 0; i < 300; i++) {
+  const gap = R.tuning(i % 40).gap, L = R.gateLayout(gap, r4, 0.06);
+  assert(L.amp > 0 && L.amp <= 0.06);
+  for (let t = 0; t < 6; t += 0.37) {
+    const C = R.layoutAt(L, t);
+    assert(C.top - gap / 2 >= 0.06 && C.bottom + gap / 2 <= 0.94, 'moving gates stay inside the field');
+    assert.equal(R.gateAt(C.top, C), 'top');
+  }
+}
+{ const still = R.gateLayout(0.2, rng(5)); assert.equal(R.layoutAt(still, 3).top, still.top, 'a still pair stays put'); }
+// wrong options: unlike the right word early in a run, alike late in it; never the same meaning
+assert(R.similarity('abate', 'debate') > 0.6 && R.similarity('abate', 'mountain') < 0.2);
+const look = ['abate', 'debate', 'abet', 'abase', 'river', 'mountain', 'zealous', 'kitchen', 'umbrella', 'harbor'].map((w, i) => card(w, 'm' + i));
+const tally = lvl => { const m = new Map(); const rr = rng(9); for (let i = 0; i < 400; i++) { const d = R.pickDistractor(look, look[0], rr, lvl).original; m.set(d, (m.get(d) || 0) + 1); } return m; };
+const easyD = tally(0), hardD = tally(1);
+assert(!easyD.has('debate') && !easyD.has('abet'), 'early: no look-alikes');
+assert(hardD.has('debate') && !hardD.has('mountain'), 'late: look-alikes only');
+const same = [card('verify', 'проверять'), card('check', 'проверять'), card('river', 'река'), card('tree', 'дерево')];
+for (let i = 0; i < 100; i++) assert.notEqual(R.pickDistractor(same, same[0], Math.random, i % 2).original, 'check', 'never a word with the same meaning');
 assert.equal(R.HEARTS, 3);
+console.log('✓ Soar stages: 1→3 every 10 right, moving gates inside the field, look-alike wrong words later, no same-meaning options');
 console.log('✓ Soar: short gate words, rising but capped pace, calm option, combo points, fair walls, weighted words, gate layout');

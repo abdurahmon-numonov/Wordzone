@@ -24,8 +24,13 @@
     };
   }
   // v2.59: a run moves through stages every STAGE_EVERY right answers; each stage looks and plays differently.
-  var STAGE_EVERY = 10, SOAR_STAGES = 3;
-  function stage(right, max) { return Math.min(max || SOAR_STAGES, 1 + Math.floor((right || 0) / STAGE_EVERY)); }
+  // Soar: 1 meadow → 2 jungle (gates drift) → 3 desert at sunset (gates in pairs) → 4 night (a little faster);
+  // after that the biomes go round again while the difficulty stays at stage 4.
+  var STAGE_EVERY = 10, SOAR_STAGES = 4, BIOMES = 4;
+  function level(right) { return 1 + Math.floor((right || 0) / STAGE_EVERY); }             // shown to the player: 1, 2, 3…
+  function stage(right, max) { return Math.min(max || SOAR_STAGES, level(right)); }        // difficulty: capped
+  function biome(right) { return (level(right) - 1) % BIOMES; }                             // 0 meadow, 1 jungle, 2 desert, 3 night
+  function speedBoost(st, slow) { return 1 + [0, 0, 0.03, 0.06, 0.12][Math.min(4, st || 1)] * (slow ? 0.5 : 1); }
   // How close the wrong options get to the right one: 0 at the start of a run, 1 after 30 right answers.
   function hardness(right) { return Math.min(1, (right || 0) / 30); }
   function multiplier(combo) { return combo >= 10 ? 4 : combo >= 6 ? 3 : combo >= 3 ? 2 : 1; }
@@ -117,7 +122,7 @@
     return null;
   }
 
-  var rules = { HEARTS: HEARTS, STAGE_EVERY: STAGE_EVERY, tuning: tuning, stage: stage, hardness: hardness, multiplier: multiplier, points: points, short: short, usable: usable,
+  var rules = { HEARTS: HEARTS, STAGE_EVERY: STAGE_EVERY, tuning: tuning, level: level, stage: stage, biome: biome, speedBoost: speedBoost, hardness: hardness, multiplier: multiplier, points: points, short: short, usable: usable,
     pickCard: pickCard, similarity: similarity, pickDistractor: pickDistractor, makeWall: makeWall, gateLayout: gateLayout, layoutAt: layoutAt, gateAt: gateAt };
 
   /* ---------------- the game on the page ---------------- */
@@ -157,7 +162,7 @@
     function resetRun() {
       var d = api.deck(), cards = usable(d && d.cards);
       g = { cards: cards, deckKey: d, mode: 'ready', plane: { y: 0.45, vy: 0, inv: 0, tilt: 0 }, walls: [], recent: [], hearts: HEARTS,
-        score: 0, combo: 0, best: store.best || 0, passed: 0, right: 0, wrong: 0, missed: [], graded: [], t: 0, slow: 0, newBest: false, trail: [], stage: 1, sky: 0 };
+        score: 0, combo: 0, best: store.best || 0, passed: 0, right: 0, wrong: 0, missed: [], graded: [], t: 0, slow: 0, newBest: false, trail: [], stage: 1, level: 1, sky: 0 };
       parts = []; floats = []; shake = 0;
     }
     function size() {
@@ -199,11 +204,15 @@
       clearTimeout(bannerTimer); bannerTimer = setTimeout(function () { banner.hidden = true; }, ms || (kind === 'bad' ? 1700 : 700));
     }
     // A new stage: a short banner says what changes from now on.
+    // A new stage every 10 right answers: a new biome, and (up to stage 4) a new twist.
+    var BIOME_KEYS = ['soar.b1', 'soar.b2', 'soar.b3', 'soar.b4'], RULE_KEYS = ['', '', 'soar.rule2', 'soar.rule3', 'soar.rule4'];
     function checkStage() {
-      var s = stage(g.right);
-      if (s <= g.stage) return;
-      g.stage = s;
-      showBanner(tr('game.stage', { n: s }) + ' · ' + tr(['', '', 'soar.stage2', 'soar.stage3'][s]), 'stage', 1900);
+      var n = level(g.right);
+      if (n <= g.level) return;
+      g.level = n; g.stage = stage(g.right);
+      var text = tr('game.stage', { n: n }) + ' · ' + tr(BIOME_KEYS[biome(g.right)]);
+      if (n <= SOAR_STAGES && RULE_KEYS[n]) text += ': ' + tr(RULE_KEYS[n]);
+      showBanner(text, 'stage', 2000);
       if (api.fx) api.fx('crit');
     }
     function panelReady() {
@@ -239,7 +248,7 @@
       var h = el('h2', 'so-title', tr(g.newBest ? 'soar.newBest' : 'soar.over')); h.id = 'soTitle'; panel.setAttribute('aria-labelledby', 'soTitle');
       var big = el('p', 'so-final'); big.append(el('strong', '', String(g.score)), el('span', '', tr('soar.points')));
       var sub = el('p', 'so-sum', tr('soar.summary', { r: g.right, w: g.wrong, b: Math.max(g.best, g.score) }));
-      panel.append(h, big, sub, el('p', 'so-stage-got', tr('game.reached', { n: g.stage, m: 3 })));
+      panel.append(h, big, sub, el('p', 'so-stage-got', tr('game.reached', { n: g.level })));
       if (g.missed.length) {
         var list = el('ul', 'so-missed');
         list.setAttribute('aria-label', tr('soar.review'));
@@ -368,7 +377,7 @@
     // ---- simulation step (dt in seconds)
     function step(dt) {
       g.t += dt;
-      var tune = tuning(g.passed, g.slow), speed = tune.speed * W, ww = wallWidth(), px = W * 0.28;
+      var tune = tuning(g.passed, g.slow), speed = tune.speed * speedBoost(g.stage, g.slow) * W, ww = wallWidth(), px = W * 0.28;
       clouds.forEach(function (c) { c.x -= c.v * dt * (g.mode === 'play' ? 1.6 : 0.6); if (c.x < -0.2) { c.x = 1.15; c.y = 0.08 + Math.random() * 0.5; } });
       hills.forEach(function (h) { h.x -= dt * (g.mode === 'play' && !g.waiting ? tune.speed * 0.25 : 0.01); if (h.x < -0.2) h.x += 1.4; });
       if (g.mode !== 'play') { g.plane.y = 0.45 + Math.sin(g.t * 2) * 0.02; return; }
@@ -394,7 +403,7 @@
         if (!lastWall || lastWall.x < W + 30 - room) spawnWall(W + 30);
       }
       p.inv = Math.max(0, p.inv - dt);
-      g.sky += ((g.stage - 1) - g.sky) * Math.min(1, dt * 0.8); // the sky turns slowly into the next stage's colours
+      g.sky += ((g.level - 1) - g.sky) * Math.min(1, dt * 0.7); // the scene turns slowly into the next biome
       p.tilt += ((g.waiting ? 0 : Math.max(-0.5, Math.min(0.9, p.vy * 1.1))) - p.tilt) * Math.min(1, dt * 10);
       g.trail.push({ x: px - 16, y: fy(p.y) + 3 }); if (g.trail.length > 14) g.trail.shift();
       g.trail.forEach(function (t) { t.x -= speed * dt; });
@@ -409,45 +418,106 @@
     }
 
     // ---- drawing
-    // day → sunset → night, one per stage, blended while the sky turns
-    var SKIES = [['#bfe3ff', '#eaf6ff'], ['#ffb48a', '#ffe2c4'], ['#2b2d5c', '#5a4a8a']];
+    // Biomes, one per stage; the scene blends from one to the next while it turns.
+    var BIO = [
+      { sky: ['#bfe3ff', '#eaf6ff'], cloud: '#ffffff', ca: 0.8, hill: '#9fd3a8', ground: '#7cc08a', wall: '#4a5a8c', edge: '#6577b0' },   // meadow
+      { sky: ['#a8e6cf', '#e6f8ee'], cloud: '#ffffff', ca: 0.6, hill: '#2f8a52', ground: '#1f6b3d', wall: '#6b4f2e', edge: '#8a6a3d' },   // jungle
+      { sky: ['#ffb48a', '#ffe2c4'], cloud: '#fff0e0', ca: 0.5, hill: '#e9b46a', ground: '#cf9550', wall: '#a85d3a', edge: '#c97a50' },   // desert at sunset
+      { sky: ['#2b2d5c', '#5a4a8a'], cloud: '#ffffff', ca: 0.13, hill: '#1d2048', ground: '#151838', wall: '#3c3f7a', edge: '#585cb0' }   // night
+    ];
     function mix(a, b, k) {
       var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), out = '#';
       [16, 8, 0].forEach(function (sh) { var c = Math.round(((x >> sh) & 255) * (1 - k) + ((y >> sh) & 255) * k); out += (c < 16 ? '0' : '') + c.toString(16); });
       return out;
     }
-    function skyColors() {
-      var f = Math.max(0, Math.min(2, g.sky)), i = Math.min(1, Math.floor(f)), k = f - i;
-      return [mix(SKIES[i][0], SKIES[i + 1][0], k), mix(SKIES[i][1], SKIES[i + 1][1], k)];
+    // The blended palette now, and how much of each biome is showing (for its own details).
+    function scene() {
+      var f = Math.max(0, g.sky), i = Math.floor(f), k = f - i, A = BIO[i % 4], B = BIO[(i + 1) % 4], wt = [0, 0, 0, 0];
+      wt[i % 4] += 1 - k; wt[(i + 1) % 4] += k;
+      return { sky: [mix(A.sky[0], B.sky[0], k), mix(A.sky[1], B.sky[1], k)], cloud: mix(A.cloud, B.cloud, k), ca: A.ca + (B.ca - A.ca) * k,
+        hill: mix(A.hill, B.hill, k), ground: mix(A.ground, B.ground, k), wall: mix(A.wall, B.wall, k), edge: mix(A.edge, B.edge, k), wt: wt };
     }
     function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+    // details stand on the ground line, spread out like the hills behind them
+    function hillTop(h) { return { x: h.x * W + W * 0.06, y: fy(0.955) + 1 }; }
+    // jungle: a fern on a hill top; desert: a cactus
+    function fern(x, y, a) {
+      ctx.globalAlpha = a; ctx.fillStyle = '#1d6b3a';
+      for (var i = -2; i <= 2; i++) { ctx.save(); ctx.translate(x, y); ctx.rotate(i * 0.42 - Math.PI / 2); ctx.beginPath(); ctx.ellipse(13, 0, 15, 4.5, 0, 0, 7); ctx.fill(); ctx.restore(); }
+      ctx.globalAlpha = 1;
+    }
+    function cactus(x, y, a) {
+      ctx.globalAlpha = a; ctx.fillStyle = '#6f8a45';
+      roundRect(x - 4, y - 30, 8, 32, 4); ctx.fill();
+      roundRect(x - 13, y - 20, 6, 12, 3); ctx.fill(); roundRect(x - 13, y - 12, 12, 5, 2.5); ctx.fill();
+      roundRect(x + 7, y - 25, 6, 12, 3); ctx.fill(); roundRect(x + 1, y - 17, 12, 5, 2.5); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    // jungle: vines hanging under the upper parts of a wall
+    function vines(x, y, ww, a, seed) {
+      ctx.globalAlpha = a; ctx.strokeStyle = '#3f8f45'; ctx.fillStyle = '#4fa955'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+      [0.25, 0.7].forEach(function (f, i) {
+        var len = 16 + ((seed * 7 + i * 5) % 14), vx = x + ww * f;
+        ctx.beginPath(); ctx.moveTo(vx, y); ctx.quadraticCurveTo(vx + (i ? 5 : -5), y + len / 2, vx, y + len); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(vx + (i ? -3 : 3), y + len * 0.55, 4, 2.2, i ? -0.6 : 0.6, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(vx, y + len + 2, 3.5, 2, 0, 0, 7); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+    var darkHud = false;
     function draw() {
-      var sky = skyColors(), night = g.sky > 1.5;
+      var sc = scene(), wt = sc.wt;
+      // at night the score turns light so it stays readable
+      if ((wt[3] > 0.5) !== darkHud) { darkHud = wt[3] > 0.5; host.classList.toggle('so-dark', darkHud); }
       ctx.save();
       if (shake > 0) ctx.translate((Math.random() - 0.5) * 10 * shake, (Math.random() - 0.5) * 10 * shake);
-      var grd = ctx.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, sky[0]); grd.addColorStop(1, sky[1]);
+      var grd = ctx.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, sc.sky[0]); grd.addColorStop(1, sc.sky[1]);
       ctx.fillStyle = grd; ctx.fillRect(-10, -10, W + 20, H + 20);
-      if (g.sky > 1.2) { ctx.globalAlpha = Math.min(1, (g.sky - 1.2) / 0.6); ctx.fillStyle = '#ffffffaa'; for (var s = 0; s < 30; s++) ctx.fillRect((s * 97) % W, (s * 53) % (H * 0.6), 1.5, 1.5); ctx.globalAlpha = 1; }
+      // night: stars and a moon
+      if (wt[3] > 0.02) {
+        ctx.globalAlpha = wt[3]; ctx.fillStyle = '#ffffffaa';
+        for (var s = 0; s < 30; s++) ctx.fillRect((s * 97) % W, (s * 53) % (H * 0.6), 1.5, 1.5);
+        var mx = W * 0.82, my = H * 0.2;
+        ctx.fillStyle = '#f4f1ff'; ctx.beginPath(); ctx.arc(mx, my, 16, 0, 7); ctx.fill();
+        ctx.fillStyle = mix(sc.sky[0], sc.sky[1], 0.2); ctx.beginPath(); ctx.arc(mx + 7, my - 4, 14, 0, 7); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      // desert: a big low sun
+      if (wt[2] > 0.02) {
+        ctx.globalAlpha = wt[2];
+        var sx = W * 0.72, sy = H * 0.66, glow = ctx.createRadialGradient(sx, sy, 10, sx, sy, 120);
+        glow.addColorStop(0, 'rgba(255,240,200,0.9)'); glow.addColorStop(1, 'rgba(255,200,150,0)');
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(sx, sy, 120, 0, 7); ctx.fill();
+        ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.arc(sx, sy, 46, 0, 7); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
       // clouds
-      ctx.fillStyle = night ? '#ffffff22' : '#ffffffcc';
+      ctx.globalAlpha = sc.ca; ctx.fillStyle = sc.cloud;
       clouds.forEach(function (c) { var x = c.x * W, y = c.y * H, r = 18 * c.s; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.arc(x + r, y - r * 0.4, r * 1.2, 0, 7); ctx.arc(x + r * 2.1, y, r * 0.9, 0, 7); ctx.fill(); });
-      // hills
-      ctx.fillStyle = night ? '#1d2048' : '#9fd3a8';
+      ctx.globalAlpha = 1;
+      // hills (dunes in the desert) and what grows on them
+      var sorted = hills.slice().sort(function (a, b) { return a.x - b.x; });
+      ctx.fillStyle = sc.hill;
       ctx.beginPath(); ctx.moveTo(0, H);
-      hills.slice().sort(function (a, b) { return a.x - b.x; }).forEach(function (h) { ctx.quadraticCurveTo(h.x * W, H - h.h * H * 2.2, h.x * W + W * 0.12, H - h.h * H * 0.6); });
+      sorted.forEach(function (h) { ctx.quadraticCurveTo(h.x * W, H - h.h * H * 2.2, h.x * W + W * 0.12, H - h.h * H * 0.6); });
       ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = night ? '#151838' : '#7cc08a'; ctx.fillRect(0, fy(0.955), W, H);
+      if (wt[1] > 0.02 || wt[2] > 0.02) sorted.forEach(function (h, i) {
+        var top = hillTop(h);
+        if (wt[1] > 0.02) fern(top.x, top.y, wt[1]);
+        if (wt[2] > 0.02 && i % 2 === 0) cactus(top.x, top.y + 4, wt[2]);
+      });
+      ctx.fillStyle = sc.ground; ctx.fillRect(0, fy(0.955), W, H);
       // walls
       var ww = wallWidth();
       g.walls.forEach(function (w) {
         var L = w.cur, t1 = fy(L.top - L.gap / 2), b1 = fy(L.top + L.gap / 2), t2 = fy(L.bottom - L.gap / 2), b2 = fy(L.bottom + L.gap / 2);
-        var col = night ? '#3c3f7a' : '#4a5a8c', edge = night ? '#585cb0' : '#6577b0';
-        ctx.fillStyle = col;
+        ctx.fillStyle = sc.wall;
         roundRect(w.x, -12, ww, t1 + 12, 10); ctx.fill();
         roundRect(w.x, b1, ww, t2 - b1, 10); ctx.fill();
         roundRect(w.x, b2, ww, H - b2 + 12, 10); ctx.fill();
-        ctx.fillStyle = edge;
+        ctx.fillStyle = sc.edge;
         [t1 - 10, b1, t2 - 10, b2].forEach(function (yy) { roundRect(w.x - 4, yy, ww + 8, 10, 5); ctx.fill(); });
+        if (wt[1] > 0.02) { vines(w.x, t1, ww, wt[1], Math.round(w.layout.phase * 10)); vines(w.x, t2, ww, wt[1], Math.round(w.layout.phase * 10) + 3); }
         // the result flash on the chosen gate
         if (w.flash > 0 && w.result) {
           ctx.fillStyle = (w.result === 'ok' ? 'rgba(94,230,168,' : 'rgba(255,107,107,') + (0.45 * w.flash) + ')';
@@ -540,7 +610,7 @@
       _state: function () {
         var w = nextWall();
         return { mode: g.mode, score: g.score, hearts: g.hearts, combo: g.combo, right: g.right, wrong: g.wrong, prompt: w && w.prompt, rightGate: w && w.right,
-          planeY: g.plane.y, targetY: w ? (w.right === 'top' ? w.cur.top : w.cur.bottom) : null, wallX: w ? w.x / W : null, stage: g.stage,
+          planeY: g.plane.y, targetY: w ? (w.right === 'top' ? w.cur.top : w.cur.bottom) : null, wallX: w ? w.x / W : null, stage: g.stage, level: g.level, biome: biome(g.right), speed: tuning(g.passed, g.slow).speed * speedBoost(g.stage, g.slow),
           walls: g.walls.map(function (x) { return { x: x.x / W, amp: x.layout.amp, lead: !!x.lead, done: x.done }; }), wrongWord: w && (w.right === 'top' ? w.bottom : w.top), rightWord: w && w[w.right] };
       },
       _answer: function (ok) {

@@ -202,7 +202,7 @@
       panel.textContent = ''; panel.hidden = false; panel.className = 'so-panel over' + (g.newBest ? ' record' : '');
       var h = el('h2', 'so-title', tr(g.newBest ? 'soar.newBest' : 'slice.over')); h.id = 'slTitle'; panel.setAttribute('aria-labelledby', 'slTitle');
       var big = el('p', 'so-final'); big.append(el('strong', '', String(g.score)), el('span', '', tr('soar.points')));
-      panel.append(h, big, el('p', 'so-sum', tr('soar.summary', { r: g.right, w: g.wrong, b: Math.max(g.best, g.score) })), el('p', 'so-stage-got', tr('game.reached', { n: g.stage, m: SLICE_STAGES })));
+      panel.append(h, big, el('p', 'so-sum', tr('soar.summary', { r: g.right, w: g.wrong, b: Math.max(g.best, g.score) })), el('p', 'so-stage-got', tr('game.reached', { n: g.stage })));
       if (g.missed.length) {
         var list = el('ul', 'so-missed'); list.setAttribute('aria-label', tr('soar.review'));
         g.missed.slice(-5).forEach(function (c) { var li = el('li'); li.append(el('strong', '', short(c.original)), el('span', '', ' — ' + short(c.translation, 40))); list.appendChild(li); });

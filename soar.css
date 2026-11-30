@@ -15,6 +15,9 @@
 .so-score-wrap { margin-left:auto; }
 .so-score { display:inline-block; min-width:2ch; font:800 26px/1 var(--font-ui); color:#1c2233; text-shadow:0 2px 0 #ffffffb3; font-variant-numeric:tabular-nums; }
 .so-score.bump { animation:soBump .3s ease-out; }
+.so-dark .so-score { color:#fff; text-shadow:0 2px 0 #0006; } /* Soar at night */
+.so-dark .so-hearts i { background:#ffffff40; }
+.so-dark .so-hearts i.on { background:#ff5d73; }
 @keyframes soBump { 40% { transform:scale(1.25); } }
 .so-combo { min-width:34px; padding:3px 9px; border-radius:999px; font:800 14px var(--font-ui); color:#1c2233; background:#ffd166; opacity:0; transition:opacity .2s; }
 .so-combo.on { opacity:1; }

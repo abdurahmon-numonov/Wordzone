@@ -59,7 +59,13 @@ for (let i = 0; i < 300; i++) {
   assert.equal(R.gateAt((L.top + L.bottom) / 2, L), null, 'the divider is a wall');
 }
 // v2.59 stages: every 10 right answers, capped at 3; they never go back
-assert.deepEqual([0, 9, 10, 19, 20, 99].map(n => R.stage(n)), [1, 1, 2, 2, 3, 3]);
+assert.deepEqual([0, 9, 10, 19, 20, 30, 99].map(n => R.stage(n)), [1, 1, 2, 2, 3, 4, 4]);
+// biomes: meadow, jungle, desert, night, then round again; the shown stage keeps counting
+assert.deepEqual([0, 10, 20, 30, 40, 55].map(R.biome), [0, 1, 2, 3, 0, 1]);
+assert.deepEqual([0, 10, 40, 55].map(R.level), [1, 2, 5, 6]);
+// a little faster per stage, gentler in the calm pace
+assert.equal(R.speedBoost(1), 1); assert(R.speedBoost(4) > R.speedBoost(3) && R.speedBoost(3) > R.speedBoost(2) && R.speedBoost(2) > 1);
+assert(R.speedBoost(4) <= 1.12 && R.speedBoost(4, 1) < R.speedBoost(4) && R.speedBoost(9) === R.speedBoost(4));
 assert.equal(R.hardness(0), 0); assert.equal(R.hardness(15), 0.5); assert.equal(R.hardness(90), 1);
 // moving gates (stage 2+): the pair drifts but always stays inside the field
 const r4 = rng(4);
@@ -83,5 +89,5 @@ assert(hardD.has('debate') && !hardD.has('mountain'), 'late: look-alikes only');
 const same = [card('verify', 'проверять'), card('check', 'проверять'), card('river', 'река'), card('tree', 'дерево')];
 for (let i = 0; i < 100; i++) assert.notEqual(R.pickDistractor(same, same[0], Math.random, i % 2).original, 'check', 'never a word with the same meaning');
 assert.equal(R.HEARTS, 3);
-console.log('✓ Soar stages: 1→3 every 10 right, moving gates inside the field, look-alike wrong words later, no same-meaning options');
+console.log('✓ Soar stages: 1→4 every 10 right, biomes meadow→jungle→desert→night and round, a little faster, moving gates inside the field, look-alike wrong words later, no same-meaning options');
 console.log('✓ Soar: short gate words, rising but capped pace, calm option, combo points, fair walls, weighted words, gate layout');

@@ -16,7 +16,7 @@
   // v2.59 stages, every 10 right cuts: 1 — one by one; 2 — tiles fly in pairs; 3 — a misspelt copy of the right
   // word comes along (don't cut it); 4 — faster, shorter flights.
   var SLICE_STAGES = 4;
-  function stage(right) { return S.stage(right, SLICE_STAGES); }
+  function stage(right) { return S.stage(right, SLICE_STAGES, S.STAGE_EVERY); }
   // Pace by the number of right cuts in this run: stronger gravity (a faster toss), a 4th tile later, tighter timing.
   function tuning(passed, slow, st) {
     var t = Math.min(1, passed / 25) * (slow ? 0.6 : 1);

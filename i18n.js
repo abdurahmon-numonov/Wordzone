@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.59.1'; // the one place the shown version lives (footer)
+  var VERSION = '2.59.2'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -327,10 +327,13 @@
     'soar.b1': ['Луг', 'Meadow', "O'tloq"],
     'soar.b2': ['Джунгли', 'Jungle', 'Changalzor'],
     'soar.b3': ['Пустыня', 'Desert', "Cho'l"],
-    'soar.b4': ['Ночь', 'Night', 'Tun'],
+    'soar.b4': ['Снежные горы', 'Snowy mountains', "Qorli tog'lar"],
+    'soar.b5': ['Ночь', 'Night', 'Tun'],
     'soar.rule2': ['ворота двигаются', 'the gates move', 'darvozalar harakatlanadi'],
     'soar.rule3': ['ворота идут парами', 'gates come in pairs', 'darvozalar juft-juft keladi'],
-    'soar.rule4': ['чуть быстрее', 'a little faster', 'biroz tezroq'],
+    'soar.rule4': ['ворота чуть уже', 'the gates get narrower', 'darvozalar biroz torayadi'],
+    'soar.rule5': ['чуть быстрее', 'a little faster', 'biroz tezroq'],
+    'soar.stagesHint': ['Каждые 7 верных ответов — новый мир.', 'Every 7 right answers take you to a new world.', "Har 7 ta to'g'ri javob — yangi olam."],
     'slice.stage2': ['слова летят парами', 'words fly in pairs', "so'zlar juft-juft uchadi"],
     'slice.stage3': ['осторожно: слово с ошибкой', 'careful: a misspelt word', "ehtiyot bo'ling: xato yozilgan so'z"],
     'slice.stage4': ['быстрее и короче', 'faster, shorter flights', "tezroq va qisqaroq"],

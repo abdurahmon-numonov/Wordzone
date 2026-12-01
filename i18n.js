@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.59.3'; // the one place the shown version lives (footer)
+  var VERSION = '2.60.0'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -336,8 +336,15 @@
     'soar.rule5': ['чуть быстрее', 'a little faster', 'biroz tezroq'],
     'soar.stagesHint': ['Каждые 7 верных ответов — новый мир.', 'Every 7 right answers take you to a new world.', "Har 7 ta to'g'ri javob — yangi olam."],
     'slice.stage2': ['слова летят парами', 'words fly in pairs', "so'zlar juft-juft uchadi"],
-    'slice.stage3': ['осторожно: слово с ошибкой', 'careful: a misspelt word', "ehtiyot bo'ling: xato yozilgan so'z"],
+    'slice.stage3': ['слово с ошибкой — не режь', 'a misspelt word — don’t cut it', "xato yozilgan so'z — kesmang"],
     'slice.stage4': ['быстрее и короче', 'faster, shorter flights', "tezroq va qisqaroq"],
+    'slice.w1': ['Кухня', 'Kitchen', 'Oshxona'],
+    'slice.w2': ['Додзё', 'Dojo', 'Dojo'],
+    'slice.w3': ['Бамбуковый лес', 'Bamboo forest', "Bambukzor"],
+    'slice.w4': ['Ночной рынок', 'Night market', 'Tungi bozor'],
+    'slice.w5': ['Космос', 'Space', 'Koinot'],
+    'slice.stagesHint': ['Каждые 7 верных — новый мир. Золотой бросок даёт ×2.', 'Every 7 right cuts take you to a new world. A golden toss scores ×2.', "Har 7 ta to'g'ri javob — yangi olam. Oltin otish ×2 ochko beradi."],
+    'slice.gold': ['Золотой бросок! ×2', 'Golden toss! ×2', "Oltin otish! ×2"],
     'slice.typo': ['«{a}» — с ошибкой, правильно: {b}', '“{a}” is misspelt — it’s {b}', "«{a}» xato yozilgan, to'g'risi: {b}"],
     'slice.title': ['Разрежь слово', 'Slice the word', "So'zni kes"],
     'slice.how': ['Наверху перевод, снизу взлетают слова. Проведи пальцем по нужному и разрежь его. Можно кликнуть по слову или нажать его цифру.', 'A translation is shown at the top, words fly up from below. Swipe through the right one to slice it. You can also click a word or press its number.', "Tepada tarjima, pastdan so'zlar uchib chiqadi. To'g'risini barmog'ingiz bilan kesing. So'zni bosish yoki uning raqamini bosish ham mumkin."],

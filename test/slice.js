@@ -48,7 +48,14 @@ assert(R.segmentHits({ x: 100, y: 100 }, { x: 100, y: 100 }, box), 'a tap on the
 assert(!R.segmentHits({ x: 0, y: 0 }, { x: 200, y: 10 }, box), 'a swipe above misses');
 assert(R.segmentHits({ x: 0, y: 124 }, { x: 200, y: 124 }, box, 6), 'a near miss within the padding still cuts');
 // v2.59 stages: 4, every 10 right cuts; pairs from 2, a misspelt decoy from 3, faster from 4
-assert.deepEqual([0, 10, 20, 30, 80].map(R.stage), [1, 2, 3, 4, 4]);
+assert.deepEqual([0, 6, 7, 14, 21, 80].map(R.stage), [1, 1, 2, 3, 4, 4]); // every 7 right cuts, capped at 4
+// worlds: kitchen, dojo, bamboo, night market, space, then round again; the shown stage keeps counting
+assert.deepEqual([0, 7, 14, 21, 28, 35, 42].map(R.world), [0, 1, 2, 3, 4, 0, 1]);
+assert.deepEqual([0, 7, 36].map(R.level), [1, 2, 6]);
+// golden tosses: never in the first two tosses, about one toss in eight, double points
+assert(!R.isGolden(1, () => 0) && !R.isGolden(2, () => 0) && R.isGolden(3, () => 0) && !R.isGolden(3, () => 0.5));
+{ let n = 0; const rr = Math.random; for (let i = 0; i < 20000; i++) if (R.isGolden(9, rr)) n++; assert(n > 2000 && n < 3000, 'about 1 in 8: ' + n); }
+assert.equal(R.goldPoints(30, true), 60); assert.equal(R.goldPoints(30, false), 30);
 assert(!R.tuning(5, 0, 1).pairs && R.tuning(5, 0, 2).pairs && !R.tuning(5, 0, 2).decoy && R.tuning(5, 0, 3).decoy);
 assert(R.tuning(5, 0, 4).gravity > R.tuning(5, 0, 3).gravity * 1.2, 'stage 4 flights are shorter');
 assert(R.tuning(5, 1, 4).gravity < R.tuning(5, 0, 4).gravity, 'the calm pace stays calmer');
@@ -68,5 +75,5 @@ for (let i = 0; i < 100; i++) {
   assert.deepEqual(v.tiles.map(t => t.key).sort(), [1, 2, 3, 4]);
 }
 assert.equal(R.HEARTS, 3);
-console.log('✓ Slice stages: pairs, a misspelt decoy that is never right, shorter flights, calm pace kept');
+console.log('✓ Slice stages: a new world every 7 right cuts, golden tosses ×2 (1 in 8, not at the start), pairs, a misspelt decoy that is never right, shorter flights, calm pace kept');
 console.log('✓ Slice: rising capped pace, calm option, fair tosses with one right tile, arcs inside the field, blade hits');

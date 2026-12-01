@@ -38,6 +38,7 @@
 .so-banner.ok { background:#5ee6a8; }
 .so-banner.bad { background:#ffd9de; color:#7a1d2b; }
 /* v2.59: a new stage — wider, calmer, readable over any sky */
+.so-banner.gold { top:132px; bottom:auto; background:linear-gradient(#ffe9a8,#f4b740); color:#3a2600; padding:9px 20px; } /* Slice: a golden word */
 .so-banner.stage { top:132px; bottom:auto; background:#1c2233f0; color:#ffd166; padding:11px 22px; font-size:16px; } /* under the prompt, clear of the tiles rising from below */
 .so-tap-hint { position:absolute; left:50%; bottom:22px; translate:-50% 0; margin:0; padding:8px 16px; border-radius:999px; background:#1c2233cc; color:#fff; font:600 14px var(--font-ui); pointer-events:none; white-space:nowrap; }
 .so-tap-hint[hidden] { display:none; }

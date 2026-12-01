@@ -58,5 +58,38 @@ for (let i = 0; i < 300; i++) {
   assert.equal(R.gateAt(L.top, L), 'top'); assert.equal(R.gateAt(L.bottom, L), 'bottom');
   assert.equal(R.gateAt((L.top + L.bottom) / 2, L), null, 'the divider is a wall');
 }
+// v2.59 stages: every 10 right answers, capped at 3; they never go back
+// worlds every 7 right answers, difficulty capped at stage 5, the shown stage keeps counting
+assert.deepEqual([0, 6, 7, 13, 14, 21, 28, 99].map(n => R.stage(n)), [1, 1, 2, 2, 3, 4, 5, 5]);
+assert.deepEqual([0, 7, 14, 21, 28, 35, 42].map(R.biome), [0, 1, 2, 3, 4, 0, 1]); // meadow, jungle, desert, mountains, night, round again
+assert.deepEqual([0, 7, 35, 50].map(n => R.level(n)), [1, 2, 6, 8]);
+assert.deepEqual([0, 10, 20].map(n => R.stage(n, 4, 10)), [1, 2, 3], 'Slice keeps 10 per stage');
+// stage 4 narrows the gates a little, stage 5 is a little faster; the calm pace halves both
+assert.equal(R.gapFactor(3), 1); assert(R.gapFactor(4) < 1 && R.gapFactor(4, 1) > R.gapFactor(4) && R.gapFactor(9) === R.gapFactor(4));
+assert.equal(R.speedBoost(1), 1); assert(R.speedBoost(5) > R.speedBoost(3) && R.speedBoost(3) > R.speedBoost(2) && R.speedBoost(2) > 1);
+assert(R.speedBoost(5) <= 1.12 && R.speedBoost(5, 1) < R.speedBoost(5) && R.speedBoost(9) === R.speedBoost(5));
+assert.equal(R.hardness(0), 0); assert.equal(R.hardness(15), 0.5); assert.equal(R.hardness(90), 1);
+// moving gates (stage 2+): the pair drifts but always stays inside the field
+const r4 = rng(4);
+for (let i = 0; i < 300; i++) {
+  const gap = R.tuning(i % 40).gap, L = R.gateLayout(gap, r4, 0.06);
+  assert(L.amp > 0 && L.amp <= 0.06);
+  for (let t = 0; t < 6; t += 0.37) {
+    const C = R.layoutAt(L, t);
+    assert(C.top - gap / 2 >= 0.06 && C.bottom + gap / 2 <= 0.94, 'moving gates stay inside the field');
+    assert.equal(R.gateAt(C.top, C), 'top');
+  }
+}
+{ const still = R.gateLayout(0.2, rng(5)); assert.equal(R.layoutAt(still, 3).top, still.top, 'a still pair stays put'); }
+// wrong options: unlike the right word early in a run, alike late in it; never the same meaning
+assert(R.similarity('abate', 'debate') > 0.6 && R.similarity('abate', 'mountain') < 0.2);
+const look = ['abate', 'debate', 'abet', 'abase', 'river', 'mountain', 'zealous', 'kitchen', 'umbrella', 'harbor'].map((w, i) => card(w, 'm' + i));
+const tally = lvl => { const m = new Map(); const rr = rng(9); for (let i = 0; i < 400; i++) { const d = R.pickDistractor(look, look[0], rr, lvl).original; m.set(d, (m.get(d) || 0) + 1); } return m; };
+const easyD = tally(0), hardD = tally(1);
+assert(!easyD.has('debate') && !easyD.has('abet'), 'early: no look-alikes');
+assert(hardD.has('debate') && !hardD.has('mountain'), 'late: look-alikes only');
+const same = [card('verify', 'проверять'), card('check', 'проверять'), card('river', 'река'), card('tree', 'дерево')];
+for (let i = 0; i < 100; i++) assert.notEqual(R.pickDistractor(same, same[0], Math.random, i % 2).original, 'check', 'never a word with the same meaning');
 assert.equal(R.HEARTS, 3);
+console.log('✓ Soar stages: a new world every 7 right (meadow→jungle→desert→mountains→night, round again), narrower then faster, capped, moving gates inside the field, look-alike wrong words later, no same-meaning options');
 console.log('✓ Soar: short gate words, rising but capped pace, calm option, combo points, fair walls, weighted words, gate layout');

@@ -47,5 +47,26 @@ assert(R.segmentHits({ x: 0, y: 100 }, { x: 200, y: 100 }, box), 'a swipe across
 assert(R.segmentHits({ x: 100, y: 100 }, { x: 100, y: 100 }, box), 'a tap on the tile cuts');
 assert(!R.segmentHits({ x: 0, y: 0 }, { x: 200, y: 10 }, box), 'a swipe above misses');
 assert(R.segmentHits({ x: 0, y: 124 }, { x: 200, y: 124 }, box, 6), 'a near miss within the padding still cuts');
+// v2.59 stages: 4, every 10 right cuts; pairs from 2, a misspelt decoy from 3, faster from 4
+assert.deepEqual([0, 10, 20, 30, 80].map(R.stage), [1, 2, 3, 4, 4]);
+assert(!R.tuning(5, 0, 1).pairs && R.tuning(5, 0, 2).pairs && !R.tuning(5, 0, 2).decoy && R.tuning(5, 0, 3).decoy);
+assert(R.tuning(5, 0, 4).gravity > R.tuning(5, 0, 3).gravity * 1.2, 'stage 4 flights are shorter');
+assert(R.tuning(5, 1, 4).gravity < R.tuning(5, 0, 4).gravity, 'the calm pace stays calmer');
+for (let i = 0; i < 200; i++) {
+  const w = ['abate', 'corroborate', 'zealous', 'harbor', 'ensure'][i % 5], t = R.typo(w, Math.random, ['debate']);
+  assert(t && t !== w && t.toLowerCase() !== 'debate' && Math.abs(t.length - w.length) <= 1, 'a misspelling close to the word: ' + t);
+}
+assert.equal(R.typo('sea', Math.random), null, 'too short for a fair misspelling');
+assert.equal(R.typo('ice cream', Math.random), null, 'phrases get no decoy');
+const words = ['abate', 'debate', 'river', 'mountain', 'zealous', 'kitchen'].map((w, i) => ({ original: w, translation: 'm' + i }));
+for (let i = 0; i < 100; i++) {
+  const v = R.makeVolley(words, [], 4, Math.random, { level: 1, decoy: true });
+  assert.equal(v.tiles.length, 4);
+  assert.equal(v.tiles.filter(t => t.right).length, 1);
+  const d = v.tiles.filter(t => t.decoy);
+  assert(d.length <= 1 && d.every(t => !t.right && t.word !== v.tiles.find(x => x.right).word));
+  assert.deepEqual(v.tiles.map(t => t.key).sort(), [1, 2, 3, 4]);
+}
 assert.equal(R.HEARTS, 3);
+console.log('✓ Slice stages: pairs, a misspelt decoy that is never right, shorter flights, calm pace kept');
 console.log('✓ Slice: rising capped pace, calm option, fair tosses with one right tile, arcs inside the field, blade hits');

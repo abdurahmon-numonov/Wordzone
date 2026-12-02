@@ -1415,3 +1415,7 @@ html[data-land="review"] #screen-start { display:none; } /* learners never see t
 .ready-actions .link { min-height:44px; }
 /* v2.58.1: the definition / example area is its own scroll box, which resets touch-action — keep horizontal swipes for the card */
 .deck-stage .card .context-block { touch-action:pan-y; }
+/* v2.61: a big deck's pace — new words a day, cards per session */
+.deck-pace { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:12px; font-size:13.5px; color:var(--muted); }
+.deck-pace label { display:inline-flex; align-items:center; gap:8px; min-height:44px; }
+.deck-pace .mini-select { min-height:36px; padding:4px 8px; border-radius:10px; border-color:var(--stroke); color:var(--text); font:600 14px var(--font-ui); }

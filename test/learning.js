@@ -296,3 +296,30 @@ console.log('✓ Backups: prototype keys are never accepted as languages');
   assert.equal(L.mergeLibrary({ decks: {}, history: {}, streak: {} }, { decks: {}, history: {}, streak: {} }).target, undefined);
   console.log('✓ Goal with a deadline: clean, plan, learned snapshots, backups and cloud merge');
 }
+
+// v2.61: big decks — today's session
+{
+const DAY = 86400000, now = new Date(2026, 11, 2, 12).getTime();
+const mk = (n, extra) => Array.from({ length: n }, (_, i) => Object.assign({ original: 'w' + i, translation: 't' + i }, extra));
+// 500 unseen words: 20 today, in deck order
+let s = L.session(mk(500), {}, now);
+assert.equal(s.cards.length, 20); assert.equal(s.cards[0].original, 'w0'); assert.equal(s.fresh, 20); assert.equal(s.unseen, 500); assert(!s.limitReached);
+// studying them marks the day; the limit is then reached
+const deck = mk(500); deck.slice(0, 20).forEach(c => L.grade(c, true, now));
+assert.equal(deck[0].intro, L.day(new Date(now)));
+s = L.session(deck, {}, now); assert.equal(s.cards.length, 0); assert(s.limitReached); assert.equal(s.startedToday, 20);
+// tomorrow: yesterday's 20 are due + 20 new, one session holds 20, reviews first
+s = L.session(deck, {}, now + DAY + 1000); assert.equal(s.reviews, 20); assert.equal(s.fresh, 20); assert.equal(s.today, 40); assert.equal(s.cards.length, 20);
+assert(s.cards.every(c => c.reps > 0), 'reviews come first');
+// batch 0 = the whole plan; newPerDay 0 = no limit
+assert.equal(L.session(deck, { batch: 0 }, now + DAY + 1000).cards.length, 40);
+assert.equal(L.session(mk(500), { newPerDay: 0, batch: 0 }, now).cards.length, 500);
+// "more new words today": the next batch of unseen words, past the limit
+s = L.session(deck, { extra: true }, now); assert.equal(s.cards.length, 20); assert.equal(s.cards[0].original, 'w20');
+// a forgotten word comes back as a review, it is not a new word again
+const one = mk(3); L.grade(one[0], false, now); assert.equal(one[0].intro, L.day(new Date(now)));
+assert.equal(L.session(one, { newPerDay: 1 }, now + 11 * 60000).reviews, 1);
+// untranslated words are skipped
+assert.equal(L.session([{ original: 'x', translation: '—' }], {}, now).cards.length, 0);
+console.log('✓ session: 20 new a day in deck order, portions of 20 with reviews first, extra new on request, limits off with 0');
+}

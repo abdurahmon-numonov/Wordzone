@@ -1450,7 +1450,7 @@ run.server(server);
     await hp.locator('#screen-review.active').waitFor();
     const sat = await hp.evaluate(() => Object.values(JSON.parse(localStorage.getItem('vocabulary-master.library.v2')).decks)[0]);
     assert.equal(sat.cards.length, 500); assert.equal(sat.target, 'uz'); assert.equal(sat.source, 'en');
-    assert.equal(sat.cards[0].translation, 'putur yetkazmoq', 'Uzbek translations were chosen');
+    assert.equal(sat.cards[0].translation, 'putur yetkazmoq, tagiga suv quymoq', 'Uzbek translations were chosen');
     assert(sat.cards[0].definition && sat.cards[0].examples.length === 1, 'definition and example come with every word');
     await hp.click('#navReady');
     assert.match(await hp.locator('[data-ready="sat-1"] [data-ready-have]').innerText(), /Уже в твоей библиотеке: O'zbekcha/, 'v2.58.1: the card says it is already added');

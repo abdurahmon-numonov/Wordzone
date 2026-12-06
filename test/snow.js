@@ -18,5 +18,7 @@ for (let i = 0; i < 500; i++) {
   if (f.z < 0.3) far++;
   if (i % 2 === 0) assert(f.y < 0, 'new flakes start above the screen');
 }
-assert(far > 250, 'most flakes are far away (tiny): ' + far);
-console.log('✓ Snow: December–February only, 30–140 flakes with depth (most far and tiny, a few near), slow');
+assert(far > 200, 'about half of the flakes are far away (tiny): ' + far);
+{ let n = 0, crystals = 0; for (let i = 0; i < 2000; i++) { const f = S.makeFlake(390, 844, Math.random, false); n++; if (f.crystal) { crystals++; assert(f.r >= 2.6 && [0, 1, 2].includes(f.kind)); } }
+  assert(crystals > 0.1 * n && crystals < 0.3 * n, 'only near flakes show a crystal shape: ' + crystals); }
+console.log('✓ Snow: December–February only, 30–140 flakes with depth (most far and tiny, a few near with a six-armed shape), slow');

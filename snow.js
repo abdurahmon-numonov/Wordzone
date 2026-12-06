@@ -19,7 +19,9 @@
     return { x: rnd() * w, y: top ? -12 - rnd() * h * 0.25 : rnd() * h, z: z, r: r,
       vy: 12 + z * 42 + rnd() * 6,         // 12 … 60 px/s: near flakes pass faster (parallax)
       sway: 6 + z * 18 + rnd() * 6, phase: rnd() * Math.PI * 2, freq: 0.25 + rnd() * 0.55,
-      a: 0.45 + z * 0.5 };
+      a: 0.45 + z * 0.5,
+      // near flakes are close enough to see their six-armed shape; they turn slowly as they fall
+      crystal: r >= 2.6, kind: Math.floor(rnd() * 3), rot: rnd() * Math.PI, spin: (rnd() - 0.5) * 0.8 };
   }
   var api = { inSeason: inSeason, flakeCount: flakeCount, makeFlake: makeFlake };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
@@ -43,6 +45,36 @@
     var fl = g.createRadialGradient(cx, cx, 0, cx, cx, rr);
     fl.addColorStop(0, 'rgba(255,255,255,1)'); fl.addColorStop(0.45, 'rgba(255,255,255,0.92)'); fl.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = fl; g.beginPath(); g.arc(cx, cx, rr, 0, 6.2832); g.fill();
+    return (sprites[key] = { c: c, half: R / dpr });
+  }
+  // A near flake: a soft glow with six thin arms; `kind` 0 plain arms, 1 arms with a pair of side twigs,
+  // 2 short stubby arms (a slightly melted look). Drawn once per size/kind and reused.
+  function crystal(r, kind, light) {
+    var key = 'c' + kind + (light ? 'l' : 'd') + Math.round(r * 2);
+    if (sprites[key]) return sprites[key];
+    var arm = r * (kind === 2 ? 1.35 : 1.8), pad = light ? 3 : 1.5, R = Math.ceil((arm + pad) * dpr), c = document.createElement('canvas');
+    c.width = c.height = R * 2;
+    var g = c.getContext('2d'), A = arm * dpr, lw = Math.max(0.7, r * 0.26) * dpr;
+    g.translate(R, R);
+    var glow = g.createRadialGradient(0, 0, 0, 0, 0, A * 0.75);
+    glow.addColorStop(0, 'rgba(255,255,255,0.85)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = glow; g.beginPath(); g.arc(0, 0, A * 0.75, 0, 6.2832); g.fill();
+    g.lineCap = 'round';
+    function arms(stroke, width, dy) {
+      g.save(); g.translate(0, dy || 0); g.strokeStyle = stroke; g.lineWidth = width;
+      for (var i = 0; i < 6; i++) {
+        g.save(); g.rotate(i * Math.PI / 3);
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -A); g.stroke();
+        if (kind === 1) { // one pair of twigs a little past the middle of each arm
+          var y = -A * 0.58, l = A * 0.32;
+          g.beginPath(); g.moveTo(0, y); g.lineTo(-l * 0.7, y - l * 0.7); g.moveTo(0, y); g.lineTo(l * 0.7, y - l * 0.7); g.stroke();
+        }
+        g.restore();
+      }
+      g.restore();
+    }
+    if (light) arms('rgba(70,95,130,0.35)', lw + 1.4 * dpr, 0.7 * dpr); // the faint shadow that lets it show on pale themes
+    arms('rgba(255,255,255,0.95)', lw);
     return (sprites[key] = { c: c, half: R / dpr });
   }
   // a slow breeze that changes direction now and then
@@ -81,9 +113,17 @@
         if (f.x < -20) f.x += W + 40; else if (f.x > W + 20) f.x -= W + 40;
         var x = f.x + Math.sin(t * f.freq + f.phase) * f.sway;  // the gentle side-to-side tumble
         if (f.y - f.r > H) { flakes[i] = makeFlake(W, H, Math.random, true); continue; }
-        var sp = sprite(f.r, light);
         ctx.globalAlpha = f.a * fade;
-        ctx.drawImage(sp.c, x - sp.half, f.y - sp.half, sp.half * 2, sp.half * 2);
+        if (f.crystal) {
+          var cs = crystal(f.r, f.kind, light);
+          f.rot += f.spin * dt;
+          ctx.save(); ctx.translate(x, f.y); ctx.rotate(f.rot);
+          ctx.drawImage(cs.c, -cs.half, -cs.half, cs.half * 2, cs.half * 2);
+          ctx.restore();
+        } else {
+          var sp = sprite(f.r, light);  // far flakes: soft dots, the way distant snow looks
+          ctx.drawImage(sp.c, x - sp.half, f.y - sp.half, sp.half * 2, sp.half * 2);
+        }
       }
       ctx.globalAlpha = 1;
     }

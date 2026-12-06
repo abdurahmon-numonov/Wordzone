@@ -160,5 +160,12 @@ const rejects = async (obj, why) => assert.rejects(S.decodeDeck(await rawLink(ob
   assert.deepEqual(T.sortRows(rowsIn, 'accuracy').map(r => r.name), ['Vali', 'Ali', '—'], 'weakest first');
   assert.equal(T.sortRows(rowsIn, 'practice')[0].name, 'Ali');
   assert.equal(T.sortRows(rowsIn, 'unknown')[0].name, 'Ali', 'an unknown order falls back to recent');
+  // v2.63: a saved homework keeps its short link; anything that is not a short link of this form is dropped
+  {
+    const L1 = 'https://wordzone.app/#deck=1.abc';
+    const kept = T.normalizeStore({ list: [{ id: 'a', title: 'a', source: 'en', target: 'ru', n: 1, link: L1, short: 'https://wordzone.app/h/k3x9qa2' },
+      { id: 'b', title: 'b', source: 'en', target: 'ru', n: 1, link: L1, short: 'javascript:alert(1)' }, { id: 'c', title: 'c', source: 'en', target: 'ru', n: 1, link: L1, short: 'https://x.app/h/AB' }] }, CODES).list;
+    assert.deepEqual(kept.map(x => x.short || ''), ['https://wordzone.app/h/k3x9qa2', '', '']);
+  }
   console.log('✓ Teachers: homework meta in deck links (strict), deadlines, check-table rows, saved homework list, homework id in links, student tracking, results');
 })().catch(e => { console.error(e); process.exit(1); });

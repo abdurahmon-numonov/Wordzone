@@ -47,6 +47,7 @@
         created: Number(it.created) > 0 ? Number(it.created) : 0,
         link: link
       });
+      if (typeof it.short === 'string' && SHORT_RE.test(it.short)) out.list[out.list.length - 1].short = it.short;
       if (it.cloud === true && isId(it.id)) out.list[out.list.length - 1].cloud = true; // tracked in the account: its results can be opened
     });
     return out;
@@ -93,6 +94,7 @@
   /* ---------- v2.56: homework in the account, the students' results ---------- */
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   var LINK_RE = /^https?:\/\/[^\s#]+#deck=\d+\.[A-Za-z0-9_-]+$/;
+  var SHORT_RE = /^https?:\/\/[^\s#?]+\/h\/[a-z0-9]{6,12}$/; // v2.63: the short form of the same link
   var MAX_LINK = 9000;      // the database refuses longer links
   var MAX_SEND = 2000;      // answers in one result sent to the teacher (the database function's limit)
   var MAX_LINKS = 60;       // decks remembered as homework on a student's device
@@ -385,12 +387,27 @@
         }
       }
       made = { id: tracked ? id : 'hw' + Date.now().toString(36), title: title, source: deck.source, target: deck.target, n: good.length, due: hw.due, created: Date.now(), link: link };
+      // v2.63: a short link (/h/k3x9qa) when the database has the short-link table; otherwise the long one stays
+      setBusy(true); var short = d.shorten ? await d.shorten(link) : null; setBusy(false);
+      if (short) made.short = short;
       if (tracked) { made.cloud = true; cloudList = [made].concat(cloudList.filter(function (x) { return x.id !== made.id; })); } // the account list already knows it
       store = addToList(store, made);
       store.last = { source: deck.source, target: deck.target, by: hw.by };
       save();
       showDone(made);
       renderList();
+    }
+    // The short link of a saved homework, made once on first copy (older homework had only the long one).
+    var shortCache = Object.create(null);
+    async function shortOf(it) {
+      if (it.short) return it.short;
+      if (shortCache[it.link]) return shortCache[it.link];
+      var short = d.shorten ? await d.shorten(it.link) : null;
+      if (!short) return it.link;
+      shortCache[it.link] = short; it.short = short;
+      var own = store.list.filter(function (x) { return x.id === it.id; })[0];
+      if (own) { own.short = short; save(); }
+      return short;
     }
     async function makeLink(deck) { return d.linkBase() + '#deck=' + await d.share.encodeDeck(deck); }
 
@@ -402,7 +419,7 @@
     async function showDone(it) {
       made = it;
       $('tDoneName').textContent = it.title + ' · ' + metaLine(it);
-      $('tLink').value = it.link;
+      $('tLink').value = it.short || it.link;
       $('tShareNative').hidden = typeof navigator.share !== 'function';
       $('tDoneTrack').textContent = it.cloud ? tr('teach.doneTracked') : cloud() && !signedIn() ? tr('teach.doneNotTracked') : '';
       showOnly('done');
@@ -435,7 +452,7 @@
         var bDel = h('button', { type: 'button', class: 'chip-btn t-del-hw', 'aria-label': tr('teach.delete') + ': ' + it.title }, [tr('teach.delete')]);
         var bRes = it.cloud ? h('button', { type: 'button', class: 'chip-btn t-res-btn' }, [tr('teach.results')]) : null;
         if (bRes) bRes.onclick = function () { openResults(it); };
-        bCopy.onclick = function () { copy(it.link); };
+        bCopy.onclick = async function () { copy(await shortOf(it)); };
         bDel.onclick = async function () {
           if (it.cloud) { // tracked: the students' results go with it, so it cannot be undone
             if (!window.confirm(tr('teach.deleteConfirm', { t: it.title }))) return;
@@ -521,8 +538,8 @@
     $('tForm').onsubmit = submit;
     $('tBack').onclick = function () { token++; setBusy(false); showOnly('form'); $('tWords').focus(); };
     $('tPublish').onclick = publish;
-    $('tCopy').onclick = function () { if (made) copy(made.link); };
-    $('tShareNative').onclick = function () { if (made) navigator.share({ title: made.title, text: tr('teach.shareText', { t: made.title }), url: made.link }).catch(function () {}); };
+    $('tCopy').onclick = function () { if (made) copy(made.short || made.link); };
+    $('tShareNative').onclick = function () { if (made) navigator.share({ title: made.title, text: tr('teach.shareText', { t: made.title }), url: made.short || made.link }).catch(function () {}); };
     $('tTry').onclick = function () { if (made) tryIt(made); };
     $('tAnother').onclick = another;
     $('tTrackSignIn').onclick = function () { var c = cloud(); if (c) c.signIn(); };

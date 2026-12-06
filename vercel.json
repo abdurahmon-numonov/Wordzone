@@ -2,6 +2,7 @@
   "version": 2,
   "cleanUrls": true,
   "functions": { "api/ai.js": { "maxDuration": 60 } },
+  "redirects": [{ "source": "/h/:code([a-zA-Z0-9]{6,12})", "destination": "/?h=:code", "permanent": false }],
   "headers": [
     {
       "source": "/(.*)",

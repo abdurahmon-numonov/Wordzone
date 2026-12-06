@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.62.1'; // the one place the shown version lives (footer)
+  var VERSION = '2.63.0'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -1224,6 +1224,8 @@
     'share.added': [['Добавлено {n} слово.', 'Добавлено {n} слова.', 'Добавлено {n} слов.'], ['Added {n} word.', 'Added {n} words.'], ["{n} ta so'z qo'shildi."]],
     'shareErr.empty': ['В колоде нет слов с переводом — делиться нечем.', 'The deck has no translated words to share.', "Kolodada tarjimali so'z yo'q — ulashadigan narsa yo'q."],
     'shareErr.encode': ['Не удалось собрать ссылку в этом браузере.', 'This browser could not build the link.', "Bu brauzer havolani tuza olmadi."],
+    'shareErr.short-missing': ['Такой короткой ссылки нет — попроси учителя прислать ссылку ещё раз.', 'This short link does not exist — ask your teacher to send the link again.', "Bunday qisqa havola yo'q — o'qituvchidan havolani qayta yuborishni so'rang."],
+    'shareErr.short-offline': ['Не удалось открыть короткую ссылку: нет связи с сервером. Проверь интернет и открой ссылку ещё раз.', 'Could not open the short link: no connection to the server. Check the internet and open the link again.', "Qisqa havolani ochib bo'lmadi: server bilan aloqa yo'q. Internetni tekshiring va havolani qayta oching."],
     'shareErr.bad-link': ['Ссылка на колоду повреждена или обрезана — попроси прислать её ещё раз.', 'The deck link is damaged or cut off — ask for it again.', "Koloda havolasi buzilgan yoki kesilgan — uni qayta yuborishni so'ra."],
     'shareErr.unsupported-version': ['Ссылка сделана в более новой версии приложения — обнови страницу.', 'The link comes from a newer version of the app — reload the page.', "Havola ilovaning yangiroq versiyasida yaratilgan — sahifani yangila."],
     'shareErr.too-large': ['Колода в ссылке слишком большая — попроси прислать её файлом.', 'The deck in the link is too big — ask for it as a file.', "Havoladagi koloda juda katta — uni fayl qilib yuborishni so'ra."],

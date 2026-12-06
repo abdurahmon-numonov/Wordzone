@@ -80,7 +80,24 @@ function fakeSupabase(opts) {
     if (p === '/rest/v1/homework') return homeworkTable(method, q, headers, body);
     if (p === '/rest/v1/homework_results') return resultsTable(method, q, headers);
     if (p === '/rpc/submit_homework_result' || p === '/rest/v1/rpc/submit_homework_result') return submit(method, body);
+    if (opts.shortLinks !== false && p === '/rest/v1/rpc/create_short_link') return shortCreate(body);
+    if (opts.shortLinks !== false && p === '/rest/v1/rpc/get_short_link') return shortGet(body);
     return [404, { message: 'not found' }];
+  }
+
+  /* ---- supabase/shortlinks.sql: short code ↔ the data of a long link; the same data gets the same code ---- */
+  const shorts = new Map(), shortByPayload = new Map();
+  function shortCreate(body) {
+    const pl = body && body.p_payload;
+    if (typeof pl !== 'string' || pl.length < 8 || pl.length > 9000 || !/^[0-9]+\.[A-Za-z0-9_-]+$/.test(pl)) return [400, { code: '22023', message: 'invalid payload' }];
+    if (shortByPayload.has(pl)) return [200, shortByPayload.get(pl)];
+    let code; do { code = Array.from({ length: 7 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join(''); } while (shorts.has(code));
+    shorts.set(code, pl); shortByPayload.set(pl, code);
+    return [200, code];
+  }
+  function shortGet(body) {
+    const c = String(body && body.p_code || '');
+    return [200, /^[a-z0-9]{6,12}$/i.test(c) ? shorts.get(c.toLowerCase()) || null : null];
   }
 
   /* ---- supabase/teacher.sql: homework and the students' results, with the same row-level security and checks ---- */
@@ -152,6 +169,6 @@ function fakeSupabase(opts) {
     const text = json == null ? '' : JSON.stringify(json);
     return { ok: status >= 200 && status < 300, status, text: async () => text };
   }
-  return { handle, fetch: fetchFn, users, rows, homework, results, tokens, log, state, KEY };
+  return { handle, fetch: fetchFn, users, rows, homework, results, tokens, log, state, KEY, shorts };
 }
 module.exports = fakeSupabase;

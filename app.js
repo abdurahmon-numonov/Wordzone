@@ -1729,10 +1729,21 @@
     library.decks[key] = rev; persistLibrary(); renderLibrary(); renderSideDecks();
     toast(added ? tr('toast.reversed', { p: langByCode(rev.source).label + ' → ' + langByCode(rev.target).label, n: trn('words.count', added) }) : tr('toast.reverseSame'), 'ok');
   }
+  // v2.62: copy text that works where the Clipboard API is refused (embedded browsers, older Safari, no focus):
+  // try the API, then the old copy command on a hidden text box. Resolves to true when the text was copied.
+  async function copyText(text) {
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (e) {}
+    var ta = document.createElement('textarea'), active = document.activeElement, ok = false;
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta); if (active && active.focus) active.focus({ preventScroll: true });
+    return ok;
+  }
   async function copyDeck(d) {
     var text = d.cards.map(function (c) { return c.original + ' - ' + c.translation; }).join('\n');
-    try { await navigator.clipboard.writeText(text); toast(tr('toast.copied'), 'ok'); }
-    catch (e) {
+    if (await copyText(text)) toast(tr('toast.copied'), 'ok');
+    else {
       var link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
       link.download = d.source + '-' + d.target + '.txt'; link.click();
       setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
@@ -2708,8 +2719,8 @@
     if (shareState.opener && shareState.opener.focus) shareState.opener.focus();
   }
   async function copyShareLink() {
-    try { await navigator.clipboard.writeText(shareState.link); toast(tr('share.copied'), 'ok', 2500); }
-    catch (e) { $('shareLink').select(); toast(tr('share.copyManual'), 'err', 4000); }
+    if (await copyText(shareState.link)) toast(tr('share.copied'), 'ok', 2500);
+    else { $('shareLink').select(); toast(tr('share.copyManual'), 'err', 4000); }
   }
   function downloadShareFile() {
     var data = { vmShare: 1, deck: window.VMShare.payloadOf(shareState.deck) };
@@ -3116,7 +3127,7 @@
   function initTeacher() {
     if (!window.VMTeacher || !$('screen-teacher')) return;
     teacher = window.VMTeacher.mount({
-      tr: tr, trn: trn, h: h, toast: toast, LANGUAGES: LANGUAGES, share: window.VMShare,
+      tr: tr, trn: trn, h: h, toast: toast, LANGUAGES: LANGUAGES, share: window.VMShare, copyText: copyText,
       uiLang: function () { return I18N ? I18N.lang() : 'ru'; },
       langLabel: function (code) { return langByCode(code).label; },
       fillLangSelect: fillLangSelect,
@@ -4783,10 +4794,8 @@
       btnNewSetTrain.addEventListener('click', startNewSet);
     }
     $('btnCopyStats').addEventListener('click', async function () {
-      try {
-        await navigator.clipboard.writeText(statsText());
-        toast(tr('toast.statsCopied'), 'ok');
-      } catch (e) { toast(tr('toast.copyFail'), 'err'); }
+      if (await copyText(statsText())) toast(tr('toast.statsCopied'), 'ok');
+      else toast(tr('toast.copyFail'), 'err');
     });
 
     /* Global keyboard shortcuts */

@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.60.0'; // the one place the shown version lives (footer)
+  var VERSION = '2.62.0'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -60,7 +60,7 @@
     "nav.teacher": ["Домашка ученикам", "Homework for students", "O'quvchilarga uy vazifasi"],
     "teach.eyebrow": ["ДЛЯ УЧИТЕЛЯ", "FOR TEACHERS", "O'QITUVCHI UCHUN"],
     "teach.h1": ["Задайте слова на дом", "Set words as homework", "So'zlarni uyga vazifa qilib bering"],
-    "teach.sub": ["Впишите слова — ученики получат ссылку и выучат их здесь, карточками и играми. Ученикам не нужна регистрация.", "Type the words — your students get a link and learn them here with flashcards and games. Students don’t need to sign up.", "So'zlarni yozing — o'quvchilar havola oladi va ularni shu yerda kartochkalar va o'yinlar bilan yodlaydi. O'quvchilarga ro'yxatdan o'tish shart emas."],
+    "teach.sub": ["Впишите слова, получите ссылку и отправьте её в чат класса. Ученики учат карточками и играми, без регистрации.", "Type the words, get a link and send it to your class chat. Students learn with flashcards and games, no sign-up.", "So'zlarni yozing, havola oling va uni sinf chatiga yuboring. O'quvchilar kartochka va o'yinlar bilan, ro'yxatdan o'tmasdan o'rganadi."],
     "teach.how1": ["Впишите слова", "Type the words", "So'zlarni yozing"],
     "teach.how1s": ["Можно сразу с переводом или без — переведёт ИИ.", "With translations or without — AI will translate them.", "Tarjimasi bilan yoki tarjimasiz — sun'iy intellekt tarjima qiladi."],
     "teach.how2": ["Получите ссылку", "Get a link", "Havola oling"],
@@ -73,7 +73,7 @@
     "teach.learn": ["Ученики учат", "Students learn", "O'quvchilar o'rganadi"],
     "teach.native": ["Перевод на", "Translate into", "Tarjima tili"],
     "teach.s2": ["Слова", "Words", "So'zlar"],
-    "teach.s2h": ["Одно слово на строку. С переводом — через тире: apple — яблоко. Без перевода ИИ переведёт сам, а вы проверите.", "One word per line. With a translation, use a dash: apple — яблоко. Without one, AI translates it and you check.", "Har qatorda bitta so'z. Tarjima bilan — tire orqali: apple — olma. Tarjimasiz yozsangiz, sun'iy intellekt tarjima qiladi, siz tekshirasiz."],
+    "teach.s2h": ["Одно слово на строку. Перевод можно не писать — ИИ добавит его, а вы проверите.", "One word per line. You can skip the translation — AI adds it and you check it.", "Har qatorda bitta so'z. Tarjimani yozmasangiz ham bo'ladi — sun'iy intellekt qo'shadi, siz tekshirasiz."],
     "teach.example": ["Вставить пример", "Insert an example", "Namuna qo'yish"],
     "teach.s3": ["Для учеников", "For students", "O'quvchilar uchun"],
     "teach.optional": ["необязательно", "optional", "ixtiyoriy"],
@@ -81,9 +81,13 @@
     "teach.by": ["Ваше имя", "Your name", "Ismingiz"],
     "teach.due": ["Выучить до", "Learn by", "Qaysi sanagacha"],
     "teach.note": ["Сообщение ученикам", "Message to students", "O'quvchilarga xabar"],
-    "teach.s4": ["Готово? Получите ссылку", "Done? Get the link", "Tayyormi? Havolani oling"],
+    "teach.s4": ["Всё готово?", "All set?", "Hammasi tayyormi?"],
     "teach.s4h": ["Сначала покажем перевод — его можно поправить.", "First we show the translations — you can fix them.", "Avval tarjimani ko'rsatamiz — uni tuzatish mumkin."],
-    "teach.make": ["Создать домашку", "Create homework", "Uy vazifasini yaratish"],
+    "teach.more": ["Ещё: ваше имя, срок, сообщение", "More: your name, due date, a message", "Yana: ismingiz, muddat, xabar"],
+    "teach.titlePh": ["Например: Unit 5 — Travel", "For example: Unit 5 — Travel", "Masalan: Unit 5 — Travel"],
+    "teach.nameHint": ["Его увидят ученики. Если оставить пустым, назовём по дате.", "Students will see it. Leave it empty and we name it by the date.", "Uni o'quvchilar ko'radi. Bo'sh qoldirsangiz, sana bo'yicha nomlaymiz."],
+    "teach.nameStep": ["Название", "Title", "Nomi"],
+    "teach.make": ["Получить ссылку", "Get the link", "Havolani olish"],
     "teach.reviewEyebrow": ["ПОСЛЕДНИЙ ШАГ", "LAST STEP", "SO'NGGI QADAM"],
     "teach.reviewTitle": ["Проверьте перевод", "Check the translations", "Tarjimani tekshiring"],
     "teach.reviewAuto": ["ИИ переводит слова без перевода. Проверьте и исправьте, если нужно — прямо в таблице.", "AI is translating the words that had no translation. Check them and fix anything right in the table.", "Sun'iy intellekt tarjimasiz so'zlarni tarjima qilmoqda. Tekshiring va kerak bo'lsa, shu jadvalda tuzating."],

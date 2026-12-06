@@ -11,9 +11,9 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%81%3C/text%3E%3C/svg%3E" />
   <!-- Self-hosted fonts (tools/fetch-fonts.js): no third-party requests, works offline and under a strict CSP. -->
   <!-- the app script first: fonts must not take the bandwidth it needs on a slow connection -->
-  <link rel="preload" href="core.min.js?v=2.60.0" as="script" fetchpriority="high" />
-  <link rel="stylesheet" href="vendor/fonts/fonts.css?v=2.60.0" />
-  <link rel="stylesheet" href="app.min.css?v=2.60.0" />
+  <link rel="preload" href="core.min.js?v=2.62.0" as="script" fetchpriority="high" />
+  <link rel="stylesheet" href="vendor/fonts/fonts.css?v=2.62.0" />
+  <link rel="stylesheet" href="app.min.css?v=2.62.0" />
   <script>try{var r=document.documentElement,s=JSON.parse(localStorage.getItem('vm.display')||'null')||{},m=/^(system|light|dark|mint|midnight|dusk)$/.test(s.theme),t=m?s.theme:localStorage.getItem('vm.theme'),p=m&&{mint:'light',midnight:'dark',dusk:'dark'}[t];if(p){r.dataset.palette=t;t=p}if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';r.dataset.theme=t==='dark'?'dark':'light';if(/^(s|l|xl)$/.test(s.size))r.dataset.size=s.size;if(s.contrast===true)r.dataset.contrast='high';if(s.spacing===true)r.dataset.spacing='wide'}catch(e){document.documentElement.dataset.theme='light'}</script>
   <script>try{if(/"cards":\[\{/.test(localStorage.getItem('vocabulary-master.library.v2')||''))document.documentElement.dataset.land='review'}catch(e){}</script>
 </head>
@@ -553,46 +553,39 @@
     <!-- ============ FOR TEACHERS (v2.55): homework decks shared by link ============ -->
     <section class="screen" id="screen-teacher">
       <div class="library-intro"><div><span class="eyebrow" data-i18n="teach.eyebrow">ДЛЯ УЧИТЕЛЯ</span><h1 data-i18n="teach.h1">Задайте слова на дом</h1><p data-i18n="teach.sub">Впишите слова — ученики получат ссылку и выучат их здесь, карточками и играми. Ученикам не нужна регистрация.</p></div></div>
-      <ol class="t-how" aria-label="Как это работает" data-i18n-attr="aria-label:steps.aria">
-        <li><span class="t-how-n" aria-hidden="true">1</span><strong data-i18n="teach.how1">Впишите слова</strong><span data-i18n="teach.how1s">Можно сразу с переводом или без — переведёт ИИ.</span></li>
-        <li><span class="t-how-n" aria-hidden="true">2</span><strong data-i18n="teach.how2">Получите ссылку</strong><span data-i18n="teach.how2s">Отправьте её в чат класса.</span></li>
-        <li><span class="t-how-n" aria-hidden="true">3</span><strong data-i18n="teach.how3">Ученики учат</strong><span data-i18n="teach.how3s">Открывают ссылку — и сразу начинают тренировку.</span></li>
-      </ol>
-
       <form class="composer t-form" id="tForm" novalidate>
         <section class="c-step" aria-labelledby="tStep1">
           <span class="c-mark" aria-hidden="true"><span class="c-num">1</span></span>
           <div class="c-body">
-            <div class="c-head"><h3 id="tStep1" data-i18n="teach.s1">Название и языки</h3><p class="c-hint" data-i18n="teach.s1h">Название увидят ученики. Например: «Unit 5 — Travel».</p></div>
-            <label class="field t-field"><span data-i18n="teach.title">Название задания</span><input id="tTitle" type="text" maxlength="60" autocomplete="off" /></label>
+            <div class="c-head c-head-row"><div><h3 id="tStep1" data-i18n="teach.s2">Слова</h3><p class="c-hint" data-i18n="teach.s2h">Одно слово на строку. Перевод можно не писать — ИИ добавит его, а вы проверите.</p></div><button class="chip-btn" type="button" id="tExample" data-i18n="teach.example">Вставить пример</button></div>
             <div class="t-langs">
               <label class="field t-field"><span data-i18n="teach.learn">Ученики учат</span><span class="select-wrap"><select id="tSource"></select></span></label>
               <span class="t-arrow" aria-hidden="true">→</span>
               <label class="field t-field"><span data-i18n="teach.native">Перевод на</span><span class="select-wrap"><select id="tTarget"></select></span></label>
             </div>
+            <textarea id="tWords" class="t-words" rows="8" spellcheck="false" aria-labelledby="tStep1"></textarea>
+            <p class="mini t-count" id="tCount" aria-live="polite"></p>
           </div>
         </section>
         <section class="c-step" aria-labelledby="tStep2">
           <span class="c-mark" aria-hidden="true"><span class="c-num">2</span></span>
           <div class="c-body">
-            <div class="c-head c-head-row"><div><h3 id="tStep2" data-i18n="teach.s2">Слова</h3><p class="c-hint" data-i18n="teach.s2h">Одно слово на строку. С переводом — через тире: apple — яблоко. Без перевода ИИ переведёт сам, а вы проверите.</p></div><button class="chip-btn" type="button" id="tExample" data-i18n="teach.example">Вставить пример</button></div>
-            <textarea id="tWords" class="t-words" rows="8" spellcheck="false" aria-labelledby="tStep2"></textarea>
-            <p class="mini t-count" id="tCount" aria-live="polite"></p>
-          </div>
-        </section>
-        <section class="c-step" aria-labelledby="tStep3">
-          <span class="c-mark" aria-hidden="true"><span class="c-num">3</span></span>
-          <div class="c-body">
-            <div class="c-head"><h3 id="tStep3"><span data-i18n="teach.s3">Для учеников</span> <span class="t-optional" data-i18n="teach.optional">необязательно</span></h3><p class="c-hint" data-i18n="teach.s3h">Ученики увидят это, когда откроют ссылку.</p></div>
-            <div class="t-meta">
+            <div class="c-head"><h3 id="tStep2"><span data-i18n="teach.nameStep">Название</span> <span class="t-optional" data-i18n="teach.optional">необязательно</span></h3><p class="c-hint" data-i18n="teach.nameHint">Его увидят ученики. Если оставить пустым, назовём по дате.</p></div>
+            <label class="field t-field"><span class="sr-only" data-i18n="teach.title">Название задания</span><input id="tTitle" type="text" maxlength="60" autocomplete="off" data-i18n-attr="placeholder:teach.titlePh" placeholder="Например: Unit 5 — Travel" /></label>
+            <details class="t-more" id="tMore">
+              <summary data-i18n="teach.more">Ещё для учеников: ваше имя, срок, сообщение</summary>
+              <div class="t-more-body">
+                <div class="t-meta">
               <label class="field t-field"><span data-i18n="teach.by">Ваше имя</span><input id="tBy" type="text" maxlength="40" autocomplete="name" /></label>
               <label class="field t-field"><span data-i18n="teach.due">Выучить до</span><input id="tDue" type="date" /></label>
             </div>
-            <label class="field t-field"><span data-i18n="teach.note">Сообщение ученикам</span><input id="tNote" type="text" maxlength="200" autocomplete="off" /></label>
-            <div class="t-track" id="tTrack" hidden>
+                <label class="field t-field"><span data-i18n="teach.note">Сообщение ученикам</span><input id="tNote" type="text" maxlength="200" autocomplete="off" /></label>
+                <div class="t-track" id="tTrack" hidden>
               <p class="t-track-on" id="tTrackOn" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg> <span data-i18n="teach.trackOn">Вы вошли в аккаунт: вы увидите, кто из учеников учил слова и как точно отвечал.</span></p>
               <div class="t-track-off" id="tTrackOff" hidden><p data-i18n="teach.trackOff">Хотите видеть результаты учеников? Войдите в бесплатный аккаунт — ученики по-прежнему без регистрации, они только вводят имя.</p><button class="chip-btn" type="button" id="tTrackSignIn" data-i18n="acc.signIn">Войти</button></div>
             </div>
+              </div>
+            </details>
           </div>
         </section>
         <section class="c-step c-step-go" aria-labelledby="tStep4">
@@ -1017,7 +1010,7 @@
   <div class="goal-celebration" id="goalCelebration" hidden role="status"><div class="goal-motion" id="goalMotion" aria-hidden="true"></div><div><strong data-i18n="goal.title">Ещё один шаг вперёд.</strong><p data-i18n="goal.text">Дневная цель достигнута. Хорошая работа!</p></div><button id="closeGoalMotion" type="button" aria-label="Закрыть уведомление" data-i18n-attr="aria-label:goal.close">×</button></div>
 
   <!-- lottie + the achievement animation are loaded on demand by motion.js -->
-  <script defer fetchpriority="high" src="core.min.js?v=2.60.0"></script>
+  <script defer fetchpriority="high" src="core.min.js?v=2.62.0"></script>
   <!-- fishing.js, cafe.js and defense.js arrive in arcade.min.js, loaded by app.js when idle or when Games opens -->
 </body>
 </html>

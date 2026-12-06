@@ -419,7 +419,7 @@
       token++; setBusy(false); rows = [];
       ['tTitle', 'tWords', 'tNote', 'tDue'].forEach(function (id) { $(id).value = ''; });
       $('tDue').classList.add('is-empty');
-      updateCount(); showOnly('form'); $('tTitle').focus();
+      updateCount(); showOnly('form'); $('tWords').focus();
     }
 
     /* My homework */

@@ -2,17 +2,6 @@
    The form reuses the composer (composer.css): numbered steps on one surface, the action on a drenched band. */
 
 /* ---------- how it works: three plain steps ---------- */
-.t-how { list-style: none; margin: -6px 0 26px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.t-how li {
-  display: grid; grid-template-columns: 34px minmax(0, 1fr); grid-template-rows: auto auto; gap: 2px 12px; align-items: start;
-  padding: 16px 18px; border: 1px solid var(--stroke); border-radius: 16px; background: var(--surface);
-}
-.t-how-n {
-  grid-row: 1 / 3; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-  background: color-mix(in srgb, var(--amber) 12%, var(--surface)); color: var(--amber); font: 600 16px/1 var(--font-display);
-}
-.t-how strong { font: 600 15px/1.3 var(--font-ui); color: var(--text); }
-.t-how li > span:last-child { font: 400 13.5px/1.45 var(--font-ui); color: var(--muted); }
 
 /* ---------- the form ---------- */
 .t-form .c-head { margin-bottom: 14px; }
@@ -147,9 +136,7 @@
   .t-done-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
-  .t-how { grid-template-columns: 1fr; gap: 8px; margin-bottom: 20px; }
-  .t-how li { padding: 12px 14px; }
-  .t-langs { grid-template-columns: 1fr; }
+      .t-langs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; } /* v2.62: the two languages side by side on a phone (the arrow is hidden) */
   .t-arrow { display: none; }
   .t-meta { grid-template-columns: 1fr; }
   .t-words { min-height: 170px; font-size: 15px; }
@@ -208,3 +195,14 @@
   .t-res-sum b { font-size: 24px; }
   .t-res-tools .t-res-sort { width: 100%; }
 }
+
+/* v2.62: the extras (name, due date, message, results) fold away under one line */
+.t-more { max-width: 720px; margin-top: 14px; }
+.t-more > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; font: 500 14.5px/1.35 var(--font-ui); color: var(--text); }
+.t-more > summary::-webkit-details-marker { display: none; }
+.t-more > summary::after { content: "▾"; font-size: 12px; color: var(--muted); transition: transform .2s; }
+.t-more[open] > summary::after { transform: rotate(180deg); }
+.t-more > summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+.t-more-body { padding-top: 6px; }
+.t-form .t-langs { margin-bottom: 10px; }
+@media (prefers-reduced-motion: reduce) { .t-more > summary::after { transition: none; } }

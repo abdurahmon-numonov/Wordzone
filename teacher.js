@@ -408,8 +408,8 @@
       showOnly('done');
     }
     async function copy(link) {
-      try { await navigator.clipboard.writeText(link); d.toast(tr('teach.copied'), 'ok', 3000); }
-      catch (e) { if (!$('tDone').hidden) $('tLink').select(); d.toast(tr('share.copyManual'), 'err', 4000); }
+      if (await d.copyText(link)) d.toast(tr('teach.copied'), 'ok', 3000);
+      else { if (!$('tDone').hidden) $('tLink').select(); d.toast(tr('share.copyManual'), 'err', 4000); }
     }
     async function tryIt(it) {
       try { d.preview(await d.share.decodeDeck(it.link.split('#deck=')[1], codes), true); }

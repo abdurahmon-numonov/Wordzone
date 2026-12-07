@@ -1430,3 +1430,16 @@ html[data-land="review"] #screen-start { display:none; } /* learners never see t
 .sum-pace[hidden] { display:none; }
 /* v2.69.1: a deck whose card could not be drawn still shows its name and two ways in */
 .deck-item.deck-broken { padding-top: 20px; }
+
+/* v2.69.2: one menu toggle, like Telegram — the same panel icon in both places, lit while the menu is open.
+   Phones keep the three lines (the menu there is a drawer). */
+.menu-btn .ico-panel { display:none; }
+@media (min-width:1001px) {
+  .menu-btn .ico-burger { display:none; }
+  .menu-btn .ico-panel { display:block; }
+  .sidebar .side-collapse, body.side-collapsed .menu-btn { width:36px; height:36px; }
+  .sidebar .side-collapse { color:var(--amber); border-color:color-mix(in srgb, var(--amber) 45%, transparent); background:color-mix(in srgb, var(--amber) 12%, transparent); }
+  .sidebar .side-collapse:hover { color:var(--amber); background:color-mix(in srgb, var(--amber) 18%, transparent); }
+  body.side-collapsed .menu-btn { color:var(--muted); }
+  body.side-collapsed .menu-btn:hover { color:var(--text); }
+}

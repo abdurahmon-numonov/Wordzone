@@ -22,9 +22,9 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%81%3C/text%3E%3C/svg%3E" />
   <!-- Self-hosted fonts (tools/fetch-fonts.js): no third-party requests, works offline and under a strict CSP. -->
   <!-- the app script first: fonts must not take the bandwidth it needs on a slow connection -->
-  <link rel="preload" href="core.min.js?v=2.69.1" as="script" fetchpriority="high" />
-  <link rel="stylesheet" href="vendor/fonts/fonts.css?v=2.69.1" />
-  <link rel="stylesheet" href="app.min.css?v=2.69.1" />
+  <link rel="preload" href="core.min.js?v=2.69.2" as="script" fetchpriority="high" />
+  <link rel="stylesheet" href="vendor/fonts/fonts.css?v=2.69.2" />
+  <link rel="stylesheet" href="app.min.css?v=2.69.2" />
   <script>try{var r=document.documentElement,s=JSON.parse(localStorage.getItem('vm.display')||'null')||{},m=/^(system|light|dark|mint|midnight|dusk)$/.test(s.theme),t=m?s.theme:localStorage.getItem('vm.theme'),p=m&&{mint:'light',midnight:'dark',dusk:'dark'}[t];if(p){r.dataset.palette=t;t=p}if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';r.dataset.theme=t==='dark'?'dark':'light';if(/^(s|l|xl)$/.test(s.size))r.dataset.size=s.size;if(s.contrast===true)r.dataset.contrast='high';if(s.spacing===true)r.dataset.spacing='wide'}catch(e){document.documentElement.dataset.theme='light'}</script>
   <script>try{if(/"cards":\[\{/.test(localStorage.getItem('vocabulary-master.library.v2')||''))document.documentElement.dataset.land='review'}catch(e){}</script>
 </head>
@@ -32,7 +32,7 @@
   <div class="boot" role="status" aria-live="polite"><span class="boot-bar" aria-hidden="true"></span><span class="boot-note" lang="ru">Загружаем… · <span lang="uz">Yuklanmoqda…</span> · <span lang="en">Loading…</span></span></div>
   <div class="app-shell">
   <aside class="sidebar" id="sidebar" aria-label="Меню" data-i18n-attr="aria-label:side.aria">
-    <button type="button" class="icon-btn side-collapse" id="btnSideCollapse" aria-controls="sidebar" aria-expanded="true" title="Скрыть меню" aria-label="Скрыть меню" data-i18n-attr="title:side.hide,aria-label:side.hide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="m16 10-2 2 2 2"/></svg></button>
+    <button type="button" class="icon-btn side-collapse" id="btnSideCollapse" aria-controls="sidebar" aria-expanded="true" title="Скрыть меню" aria-label="Скрыть меню" data-i18n-attr="title:side.hide,aria-label:side.hide"><svg class="ico-panel" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
     <a class="logo" href="#" id="logoHome" title="Wordzone — на главную" data-i18n-attr="title:nav.home">
       <span class="logo-mark">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -66,7 +66,7 @@
   <div class="side-backdrop" id="sideBackdrop" hidden></div>
   <div class="app-main">
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" id="btnMenu" aria-controls="sidebar" aria-expanded="false" title="Меню" aria-label="Меню" data-i18n-attr="title:side.menu,aria-label:side.menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <button type="button" class="icon-btn menu-btn" id="btnMenu" aria-controls="sidebar" aria-expanded="false" title="Меню" aria-label="Меню" data-i18n-attr="title:side.menu,aria-label:side.menu"><svg class="ico-panel" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><svg class="ico-burger" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="crumbs"><span class="crumb-here" id="crumbHere">Главная</span></div>
     <div class="topbar-right">
       <span class="streak-indicator" id="streakChip" title="Дни с завершённой тренировкой" data-i18n-attr="title:top.streak"><svg width="16" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3c1 5-4 6-4 10a4 4 0 0 0 8 0c0-1-1-3-1-3 5 3 6 10 0 12C3 25 1 12 12 3Z"/></svg><span id="streakCount">0 дней</span></span>
@@ -1033,7 +1033,7 @@
   <div class="goal-celebration" id="goalCelebration" hidden role="status"><div class="goal-motion" id="goalMotion" aria-hidden="true"></div><div><strong data-i18n="goal.title">Ещё один шаг вперёд.</strong><p data-i18n="goal.text">Дневная цель достигнута. Хорошая работа!</p></div><button id="closeGoalMotion" type="button" aria-label="Закрыть уведомление" data-i18n-attr="aria-label:goal.close">×</button></div>
 
   <!-- lottie + the achievement animation are loaded on demand by motion.js -->
-  <script defer fetchpriority="high" src="core.min.js?v=2.69.1"></script>
+  <script defer fetchpriority="high" src="core.min.js?v=2.69.2"></script>
   <!-- fishing.js, cafe.js and defense.js arrive in arcade.min.js, loaded by app.js when idle or when Games opens -->
 </body>
 </html>

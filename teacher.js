@@ -419,7 +419,7 @@
       token++; setBusy(false); rows = [];
       ['tTitle', 'tWords', 'tNote', 'tDue'].forEach(function (id) { $(id).value = ''; });
       $('tDue').classList.add('is-empty');
-      updateCount(); showOnly('form'); $('tWords').focus();
+      updateCount(); renderPreview(); showOnly('form'); $('tWords').focus();
     }
 
     /* My homework */
@@ -506,18 +506,41 @@
       });
     }
 
+    // v2.65: a live preview of the card students will see, next to the form (wide screens). It mirrors the
+    // student's homework card: title (or the date title), teacher, message, facts and the first words.
+    function renderPreview() {
+      if (!$('tPreview')) return;
+      var items = d.parse($('tWords').value).items, by = str($('tBy').value, 40), note = str($('tNote').value, 200), due = $('tDue').value;
+      $('tPvTitle').textContent = str($('tTitle').value, 60) || tr('teach.defaultTitle', { d: formatDay(todayISO(), locale()) });
+      $('tPvFrom').textContent = by ? tr('hw.from', { t: by }) : tr('hw.fromAnon');
+      $('tPvNote').hidden = !note; $('tPvNote').textContent = note;
+      $('tPvCount').textContent = d.trn('words.count', items.length);
+      $('tPvPair').textContent = label($('tSource').value) + ' → ' + label($('tTarget').value);
+      var left = due ? daysLeft(due) : null;
+      $('tPvDue').hidden = !due || left < 0;
+      if (due) $('tPvDue').textContent = left === 0 ? tr('teach.dueToday') : left === 1 ? tr('teach.dueTomorrow') : tr('hw.due', { d: formatDay(due, locale()) });
+      var list = $('tPvWords'); list.textContent = '';
+      items.slice(0, 6).forEach(function (it) {
+        list.appendChild(h('li', {}, [h('strong', { text: it.original }), h('span', { text: it.pretranslated && it.translation ? it.translation : tr('teach.pvAuto') })]));
+      });
+      if (items.length > 6) list.appendChild(h('li', { className: 't-pv-more', text: tr('teach.pvMore', { n: items.length - 6 }) }));
+      $('tPvEmpty').hidden = items.length > 0;
+    }
+
     /* wiring */
     fillLangs();
     $('tSource').onchange = onLangChange; $('tTarget').onchange = onLangChange;
     $('tWords').addEventListener('input', updateCount);
+    ['tWords', 'tTitle', 'tBy', 'tNote', 'tDue', 'tSource', 'tTarget'].forEach(function (id) { $(id).addEventListener('input', renderPreview); $(id).addEventListener('change', renderPreview); });
     $('tExample').onclick = function () {
       if (!$('tTitle').value) $('tTitle').value = tr('teach.exampleTitle');
-      $('tWords').value = exampleWords($('tSource').value); updateCount(); $('tWords').focus();
+      $('tWords').value = exampleWords($('tSource').value); updateCount(); renderPreview(); $('tWords').focus();
     };
     if (store.last.by) $('tBy').value = store.last.by;
     $('tDue').min = todayISO();
     function syncDue() { $('tDue').classList.toggle('is-empty', !$('tDue').value); }
     $('tDue').addEventListener('input', syncDue); $('tDue').addEventListener('change', syncDue); syncDue();
+    renderPreview();
     $('tForm').onsubmit = submit;
     $('tBack').onclick = function () { token++; setBusy(false); showOnly('form'); $('tWords').focus(); };
     $('tPublish').onclick = publish;

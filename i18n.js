@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.64.3'; // the one place the shown version lives (footer)
+  var VERSION = '2.65.0'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -85,6 +85,11 @@
     "teach.s4": ["Всё готово?", "All set?", "Hammasi tayyormi?"],
     "teach.s4h": ["Сначала покажем перевод — его можно поправить.", "First we show the translations — you can fix them.", "Avval tarjimani ko'rsatamiz — uni tuzatish mumkin."],
     "teach.more": ["Ещё: ваше имя, срок, сообщение", "More: your name, due date, a message", "Yana: ismingiz, muddat, xabar"],
+    "teach.pvLabel": ["Так ученики увидят домашку", "This is what students will see", "O'quvchilar uy vazifasini shunday ko'radi"],
+    "teach.pvEmpty": ["Впишите слова — они появятся здесь.", "Type the words — they will appear here.", "So'zlarni yozing — ular shu yerda paydo bo'ladi."],
+    "teach.pvAuto": ["перевод добавит ИИ", "AI adds the translation", "tarjimani sun'iy intellekt qo'shadi"],
+    "teach.pvMore": ["и ещё {n}", "and {n} more", "yana {n} ta"],
+    "teach.wordsPh": ["apple — яблоко\nriver\nmountain\nto explore — исследовать", "apple — manzana\nriver\nmountain\nto explore", "apple — olma\nriver\nmountain\nto explore — tadqiq qilmoq"],
     "teach.titlePh": ["Например: Unit 5 — Travel", "For example: Unit 5 — Travel", "Masalan: Unit 5 — Travel"],
     "teach.nameHint": ["Его увидят ученики. Если оставить пустым, назовём по дате.", "Students will see it. Leave it empty and we name it by the date.", "Uni o'quvchilar ko'radi. Bo'sh qoldirsangiz, sana bo'yicha nomlaymiz."],
     "teach.nameStep": ["Название", "Title", "Nomi"],

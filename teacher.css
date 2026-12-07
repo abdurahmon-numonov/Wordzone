@@ -206,3 +206,32 @@
 .t-more-body { padding-top: 6px; }
 .t-form .t-langs { margin-bottom: 10px; }
 @media (prefers-reduced-motion: reduce) { .t-more > summary::after { transition: none; } }
+
+/* ---------- v2.65: the form beside a live preview of the student's card ---------- */
+.t-compose { display: block; }
+.t-preview { display: none; }
+@media (min-width: 1180px) {
+  .t-compose { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 32px; align-items: start; }
+  .t-compose:has(> #tForm[hidden]) { display: block; }
+  .t-compose:has(> #tForm[hidden]) .t-preview { display: none; }
+  .t-preview { display: block; position: sticky; top: 92px; }
+}
+.t-pv-label { display: flex; align-items: center; gap: 8px; margin: 6px 0 12px 4px; font: 600 13px var(--font-ui); letter-spacing: .02em; color: var(--muted); }
+.t-pv-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 22%, transparent); }
+.t-pv-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 26px 24px 22px; border-radius: 24px;
+  background: var(--surface); border: 1px solid var(--stroke-soft);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 4%, transparent), 0 18px 40px -22px color-mix(in srgb, var(--text) 30%, transparent);
+}
+.t-pv-title { margin: 2px 0 0; font: 500 26px/1.12 var(--font-display); letter-spacing: -.015em; color: var(--text); overflow-wrap: anywhere; }
+.t-pv-card .hw-from { font-size: 14px; }
+.t-pv-card .hw-note { font-size: 15px; }
+.t-pv-words { list-style: none; margin: 4px 0 2px; padding: 0; display: flex; flex-direction: column; }
+.t-pv-words li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 2px; border-top: 1px solid var(--stroke-soft); font: 500 14.5px var(--font-ui); }
+.t-pv-words li:last-child { border-bottom: 1px solid var(--stroke-soft); }
+.t-pv-words strong { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.t-pv-words span { color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+.t-pv-words .t-pv-more { justify-content: center; color: var(--muted); font-size: 13.5px; }
+.t-pv-empty { margin: 6px 0; padding: 22px 16px; border: 1.5px dashed var(--stroke); border-radius: 16px; text-align: center; font: 500 14px/1.45 var(--font-ui); color: var(--muted); }
+.t-pv-start { width: 100%; justify-content: center; margin-top: 6px; pointer-events: none; }
+.t-words::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); line-height: 1.6; }

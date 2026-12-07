@@ -2432,7 +2432,7 @@
   function otherOverlayOpen() { return Array.prototype.some.call(document.querySelectorAll('.overlay'), function (o) { return !o.hidden && o.id !== 'deckPicker'; }); }
   function maybePickDeck() {
     if (deckPicked() || !Object.keys(library.decks).length) return;
-    if ((window.VMShare && window.VMShare.codeFromHash(location.hash) != null) || otherOverlayOpen()) { pickerWaiting = true; return; }
+    if (incomingLink() || otherOverlayOpen()) { pickerWaiting = true; return; }
     pickerWaiting = false;
     openDeckPicker(null);
   }
@@ -2691,7 +2691,7 @@
   }
   // The first screen. A shared deck or a homework link keeps its own flow on the words screen.
   function land() {
-    var linked = (window.VMShare && window.VMShare.codeFromHash(location.hash) != null) || !$('sharePreview').hidden || !$('hwInvite').hidden;
+    var linked = incomingLink() || !$('sharePreview').hidden || !$('hwInvite').hidden;
     if (linked) { show('screen-setup'); maybeOnboard(); }
     else if (hasWords()) navigateLearning('screen-review');
     else show('screen-start');
@@ -2809,11 +2809,38 @@
     link.click();
     setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
   }
-  // Reads #deck=…, removes it from the address bar right away (it is not kept in history), then previews.
+  // v2.63 short links: /h/k3x9qa (Vercel sends it on as /?h=k3x9qa) or #h=k3x9qa. The code stands for the same
+  // data a long #deck= link carries; it is kept in the database (supabase/shortlinks.sql).
+  function shortCodeFromUrl() {
+    var m = /[?&]h=([a-z0-9]{6,12})(?:&|$)/i.exec(location.search) || /^#h=([a-z0-9]{6,12})$/i.exec(location.hash);
+    return m ? m[1].toLowerCase() : null;
+  }
+  function incomingLink() { return Boolean((window.VMShare && window.VMShare.codeFromHash(location.hash) != null) || shortCodeFromUrl()); }
+  // The account client comes with the site's settings (/api/ai status); a short link waits for it a little.
+  async function cloudClient(waitMs) {
+    var until = Date.now() + (waitMs || 0);
+    while (!account && Date.now() < until) { if (statusPending) { try { await statusPending; } catch (e) {} } if (!account) await new Promise(function (r) { setTimeout(r, 250); }); }
+    return account && account.client ? account.client : null;
+  }
+  // A long link → a short one, or null (no database, the SQL not run yet, offline): then the long link is used.
+  async function shortLinkFor(link) {
+    var code = window.VMShare && window.VMShare.codeFromHash('#' + String(link || '').split('#')[1]);
+    if (!code) return null;
+    var c = await cloudClient(4000);
+    if (!c || !c.shortCreate) return null;
+    try { return location.origin + '/h/' + await c.shortCreate(code); } catch (e) { return null; }
+  }
+  // Reads #deck=… (or a short link), removes it from the address bar right away (not kept in history), then previews.
   async function openSharedLink() {
-    var code = window.VMShare && window.VMShare.codeFromHash(location.hash);
-    if (code == null) return;
-    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+    var code = window.VMShare && window.VMShare.codeFromHash(location.hash), short = code == null ? shortCodeFromUrl() : null;
+    if (code == null && !short) return;
+    try { history.replaceState(history.state, '', location.pathname + (short ? location.search.replace(/([?&])h=[^&]*&?/i, '$1').replace(/[?&]$/, '') : location.search)); } catch (e) {}
+    if (short) {
+      var c = await cloudClient(12000), got = null;
+      if (c && c.shortGet) { try { got = await c.shortGet(short); } catch (e) { got = null; } }
+      if (!got) { toast(tr(c ? 'shareErr.short-missing' : 'shareErr.short-offline'), 'err', 7000); if (onboardWaiting) maybeOnboard(); else if (pickerWaiting) maybePickDeck(); return; }
+      code = got;
+    }
     var deck;
     try { deck = await window.VMShare.decodeDeck(code, langCodes()); }
     catch (e) { toast(tr('shareErr.' + (e.code || 'bad-link')), 'err', 7000); if (onboardWaiting) maybeOnboard(); else if (pickerWaiting) maybePickDeck(); return; }
@@ -3206,7 +3233,7 @@
   function initTeacher() {
     if (!window.VMTeacher || !$('screen-teacher')) return;
     teacher = window.VMTeacher.mount({
-      tr: tr, trn: trn, h: h, toast: toast, LANGUAGES: LANGUAGES, share: window.VMShare, copyText: copyText,
+      tr: tr, trn: trn, h: h, toast: toast, LANGUAGES: LANGUAGES, share: window.VMShare, copyText: copyText, shorten: shortLinkFor,
       uiLang: function () { return I18N ? I18N.lang() : 'ru'; },
       langLabel: function (code) { return langByCode(code).label; },
       fillLangSelect: fillLangSelect,
@@ -4043,7 +4070,7 @@
     try { seen = localStorage.getItem(ONBOARD_KEY); } catch (e) { return; }
     if (seen) return;
     if (Object.keys(library.decks).length || localStorage.getItem(SESSION_KEY)) { onboardingDone(); return; } // existing learners
-    if (window.VMShare && window.VMShare.codeFromHash(location.hash) != null || !$('sharePreview').hidden || !$('hwInvite').hidden) { onboardWaiting = true; return; }
+    if (incomingLink() || !$('sharePreview').hidden || !$('hwInvite').hidden) { onboardWaiting = true; return; }
     onboardWaiting = false;
     var nat = $('onbNative'), learn = $('onbLearn');
     var ui = I18N ? I18N.lang() : 'ru';

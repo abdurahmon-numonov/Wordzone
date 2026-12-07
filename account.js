@@ -135,6 +135,18 @@
       hwDeleteResult: async function (id, studentKey) {
         await req('/rest/v1/homework_results?homework_id=eq.' + encodeURIComponent(id) + '&student_key=eq.' + encodeURIComponent(studentKey), { method: 'DELETE', token: await token() });
       },
+      // v2.63 short links: the same data as a long #deck= link, kept under a 7-letter code (supabase/shortlinks.sql).
+      // No sign-in. shortCreate resolves to the code; shortGet to the data or null. Until the SQL is run both throw
+      // (404) and the site keeps using long links.
+      shortCreate: async function (payload) {
+        var code = await req('/rest/v1/rpc/create_short_link', { method: 'POST', body: { p_payload: payload } });
+        if (typeof code !== 'string' || !/^[a-z0-9]{6,12}$/.test(code)) throw fail('server');
+        return code;
+      },
+      shortGet: async function (code) {
+        var payload = await req('/rest/v1/rpc/get_short_link', { method: 'POST', body: { p_code: code } });
+        return typeof payload === 'string' && payload ? payload : null;
+      },
       // A student's result. No sign-in: the database function checks everything. It adds to the student's totals.
       // Throws .code 'unknown' (the teacher deleted the homework), 'invalid' or 'full' (will never work: drop it),
       // otherwise a transient code ('offline', 'rate-limit', 'server') and the caller tries again later.

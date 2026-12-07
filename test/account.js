@@ -174,5 +174,21 @@ const rejectsWith = async (p, code, why) => assert.rejects(p, e => e.code === co
     assert.equal(hs.results.size, 0, 'results are deleted with their homework');
     await rejectsWith(send({}), 'unknown', 'the link of a deleted homework');
   }
-  console.log('✓ Accounts: Supabase sign-up/confirm/sign-in/refresh/sign-out/reset, RLS on progress, offline and revoked sessions, sync plan, library merge, homework results (RLS, checks, totals)');
+  // ---- v2.63: short links (supabase/shortlinks.sql) — no sign-in, same data → same code, unknown code → null
+  {
+    const ss = fake(), cfg = { url: 'https://demo.supabase.co', key: ss.KEY };
+    const anyone = A.client(cfg, { fetch: ss.fetch, storage: memoryStorage() });
+    const payload = '1.eJwrSS0uAQAEXQHB';
+    const code = await anyone.shortCreate(payload);
+    assert.match(code, /^[a-z0-9]{7}$/, 'a 7-letter code');
+    assert.equal(await anyone.shortCreate(payload), code, 'the same homework keeps its code');
+    assert.notEqual(await anyone.shortCreate('1.eJwrSS0uAQAEXQHC'), code, 'another homework, another code');
+    assert.equal(await A.client(cfg, { fetch: ss.fetch, storage: memoryStorage() }).shortGet(code), payload, 'a student on another device gets the data');
+    assert.equal(await anyone.shortGet(code.toUpperCase()), payload, 'letter case does not matter');
+    assert.equal(await anyone.shortGet('zzzzzzz'), null, 'an unknown code');
+    await assert.rejects(anyone.shortCreate('not a deck code'), 'only deck data is stored');
+    const before = A.client(cfg, { fetch: fake({ shortLinks: false }).fetch, storage: memoryStorage() }); // the SQL is not run yet
+    await assert.rejects(before.shortCreate(payload), 'without the table the call fails, so the site keeps the long link');
+  }
+  console.log('✓ Accounts: Supabase sign-up/confirm/sign-in/refresh/sign-out/reset, RLS on progress, offline and revoked sessions, sync plan, library merge, homework results (RLS, checks, totals), short links');
 })().catch(e => { console.error(e); process.exitCode = 1; });

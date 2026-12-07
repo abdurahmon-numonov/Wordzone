@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.66.2'; // the one place the shown version lives (footer)
+  var VERSION = '2.67.0'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -75,6 +75,7 @@
     "teach.native": ["Перевод на", "Translate into", "Tarjima tili"],
     "teach.s2": ["Слова", "Words", "So'zlar"],
     "teach.s2h": ["Одно слово на строку. Перевод можно не писать — ИИ добавит его, а вы проверите.", "One word per line. You can skip the translation — AI adds it and you check it.", "Har qatorda bitta so'z. Tarjimani yozmasangiz ham bo'ladi — sun'iy intellekt qo'shadi, siz tekshirasiz."],
+    "teach.wordsPh": ["apple\nto travel\nbeautiful — красивый", "apple\nto travel\nbeautiful — красивый", "apple\nto travel\nbeautiful — chiroyli"],
     "teach.example": ["Вставить пример", "Insert an example", "Namuna qo'yish"],
     "teach.s3": ["Для учеников", "For students", "O'quvchilar uchun"],
     "teach.optional": ["необязательно", "optional", "ixtiyoriy"],

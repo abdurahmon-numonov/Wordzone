@@ -354,7 +354,7 @@
 
   function langByCode(code) { return LANGUAGES.get(code) || LANGS[0]; }
   // A learnable language other than `code`, for "the two sides must differ" fixes.
-  function otherLearnable(code) { return code === 'en' ? 'de' : 'en'; }
+  function otherLearnable(code) { return code === 'en' ? 'ru' : 'en'; }
   // Fills a language <select> with the allowed codes; a current value outside them (a legacy deck,
   // learning Russian) stays visible as one extra "archived" option so an existing deck keeps working.
   function fillLangSelect(sel, codes, current) {
@@ -554,6 +554,7 @@
   async function callAI(words, opts) {
     var AI = window.VMAICore, o = opts || {};
     var request = AI.validateRequest({ words: words, source: o.source || state.cfg.source, target: o.target || state.cfg.target, mode: o.mode });
+    if (!request.mode && !AI.translatable(request.source, request.target)) throw aiError('no-key'); // v2.68: other languages are never translated
 
     if (state.serverAvailable) {
       try {
@@ -758,6 +759,12 @@
       setLoad(100, tr('load.allPaired'), tr('load.ready', { n: readyCards.length }));
       await new Promise(function (r) { setTimeout(r, 200); });
       return readyCards;
+    }
+    // v2.68: only English, Russian and Uzbek are translated automatically. An old deck in another language
+    // (German, French, Korean…) keeps its words without a translation: the learner writes it in the deck editor.
+    if (!autoTranslates(state.cfg.source, state.cfg.target)) {
+      toast(tr('lang.noAutoTr'), 'err', 7000);
+      return readyCards.concat(needTranslation.map(function (it) { return { original: it.original, translation: '—', hint: '' }; }));
     }
 
     // AI first, batch by batch. A failed batch is retried, then split in halves, so one bad answer
@@ -1861,6 +1868,7 @@
     persistLibrary();
   }
 
+  function autoTranslates(source, target) { return window.VMAICore ? window.VMAICore.translatable(source, target) : !LANGUAGES.isArchivedPair(source, target); }
   // Words added offline end up as "—"; translate them once the network is back.
   var retrying = false, retried = Object.create(null);
   async function retryMissingTranslations() {
@@ -1870,6 +1878,7 @@
     try {
       for (var key in library.decks) {
         var d = library.decks[key];
+        if (!autoTranslates(d.source, d.target)) continue; // other languages are never translated automatically
         for (var i = 0; i < d.cards.length && budget > 0; i++) {
           var c = d.cards[i];
           if ((c.translation && c.translation !== '—') || retried[key + ':' + c.original]) continue;
@@ -3215,6 +3224,7 @@
   // Translates a teacher's words for the check table: the AI in batches, the free translator for the rest.
   // onBatch gets [{ original, translation, examples }] as soon as each part is ready.
   async function teacherTranslate(words, source, target, onBatch) {
+    if (!autoTranslates(source, target)) return;
     var left = words.slice();
     apiFailures = 0;
     if (await aiReady()) {

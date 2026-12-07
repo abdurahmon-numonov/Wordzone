@@ -461,8 +461,8 @@ run.server(server);
 
   await page.click('#navLibrary');
   const decksBefore = await page.locator('.deck-item').count();
-  // v2.21: Russian is a native language only, so an English → Russian deck cannot be turned around.
-  assert(await (await deckMenuItem(page.locator('.deck-item').filter({ hasText: 'English' }).first(), 'reverse')).isDisabled(), 'en → ru cannot be reversed');
+  // v2.68: Russian can be learned again, so an English → Russian deck can be turned around (the menu item is enabled).
+  assert(!(await (await deckMenuItem(page.locator('.deck-item').filter({ hasText: 'English' }).first(), 'reverse')).isDisabled()), 'en → ru can be reversed');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.deck-item').count(), decksBefore);
 
@@ -932,7 +932,7 @@ run.server(server);
   await page.selectOption('#deckSource', 'en'); await page.selectOption('#deckTarget', 'en');
   await page.click('#deckForm button[type="submit"]');
   assert.match(await page.locator('#deckError').innerText(), /разных языка/, 'the same language twice is refused');
-  await page.selectOption('#deckSource', 'de'); await page.selectOption('#deckTarget', 'ru');
+  await page.selectOption('#deckSource', 'uz'); await page.selectOption('#deckTarget', 'ru');
   await page.fill('#deckWords', 'Haus - дом\nBaum - дерево\nFluss - река\nBerg - гора');
   await page.click('#deckForm button[type="submit"]');
   await page.locator('#screen-train.active').waitFor(); // ready pairs start a training at once
@@ -940,18 +940,18 @@ run.server(server);
   const libNow = () => page.evaluate(() => JSON.parse(localStorage.getItem('vocabulary-master.library.v2')));
   let libD = await libNow();
   const a2 = Object.entries(libD.decks).find(([, d]) => d.name === 'Deutsch A2');
-  assert(a2 && /^de-ru:[a-z0-9]+$/.test(a2[0]), 'a named deck gets its own key (' + (a2 && a2[0]) + ')');
+  assert(a2 && /^uz-ru:[a-z0-9]+$/.test(a2[0]), 'a named deck gets its own key (' + (a2 && a2[0]) + ')');
   assert.equal(a2[1].cards.length, 4);
   await reveal(page, '#btnHomeNewDeck');
   await page.click('#btnHomeNewDeck');
-  await page.fill('#deckName', 'Deutsch B1'); await page.selectOption('#deckSource', 'de'); await page.selectOption('#deckTarget', 'ru');
+  await page.fill('#deckName', 'Deutsch B1'); await page.selectOption('#deckSource', 'uz'); await page.selectOption('#deckTarget', 'ru');
   await page.fill('#deckWords', 'Wald - лес\nStadt - город\nBrot - хлеб\nZeit - время');
   await page.click('#deckForm button[type="submit"]');
   await page.locator('#screen-train.active').waitFor();
   await page.click('#btnReveal'); await page.click('#btnKnew2'); await page.waitForTimeout(400);
   await leavePractice(page);
   libD = await libNow();
-  const deRu = Object.entries(libD.decks).filter(([, d]) => d.source === 'de' && d.target === 'ru');
+  const deRu = Object.entries(libD.decks).filter(([, d]) => d.source === 'uz' && d.target === 'ru');
   assert.equal(deRu.length, 2, 'two decks share the de → ru pair');
   const b1 = deRu.find(([, d]) => d.name === 'Deutsch B1'), a2d = deRu.find(([, d]) => d.name === 'Deutsch A2');
   assert(b1[1].cards.some(c => c.reps > 0), 'the practised deck records progress');
@@ -961,12 +961,12 @@ run.server(server);
   assert(sideNames.includes('Deutsch A2') && sideNames.includes('Deutsch B1'), 'the sidebar lists both decks by name');
   assert.equal(await page.locator('.side-deck.active .side-deck-name').innerText(), 'Deutsch B1', 'the working deck is marked');
   await page.click('.side-deck:has-text("Deutsch A2")');
-  assert.equal(await page.inputValue('#sourceLang'), 'de');
+  assert.equal(await page.inputValue('#sourceLang'), 'uz');
   assert(await page.locator('#sourceLang').isDisabled(), 'languages come from the working deck');
   assert.match(await page.locator('#homeDeckNote').innerText(), /Deutsch A2/, 'the home screen says where new words go');
   assert.match(await page.locator('[data-deck-bar="home"]').innerText(), /Deutsch A2/);
   assert(await page.locator('#sourceLang').isHidden(), 'with a deck chosen the locked language fields are not shown');
-  assert.match(await page.locator('[data-deck-bar="home"]').innerText(), /Deutsch → Русский/, 'the card shows the pair once, under the deck name');
+  assert.match(await page.locator('[data-deck-bar="home"]').innerText(), /O'zbekcha → Русский/, 'the card shows the pair once, under the deck name');
   await page.fill('#input', 'Tisch - стол');
   await startWords(page);
   await page.locator('#screen-train.active').waitFor();
@@ -992,7 +992,7 @@ run.server(server);
   await page.click('.picker-deck:has-text("Deutsch B1")');
   assert.equal(await page.inputValue('#quizDeck'), b1[0], 'the open section follows the new deck at once');
   // a backup keeps both decks of the pair
-  const twoDecks = await page.evaluate(() => Object.values(VMLearning.restoreBackup(VMLearning.backupFile(JSON.parse(localStorage.getItem('vocabulary-master.library.v2'))), ['en', 'ru', 'de']).decks).filter(d => d.source === 'de').length);
+  const twoDecks = await page.evaluate(() => Object.values(VMLearning.restoreBackup(VMLearning.backupFile(JSON.parse(localStorage.getItem('vocabulary-master.library.v2'))), ['en', 'ru', 'uz']).decks).filter(d => d.source === 'uz').length);
   assert.equal(twoDecks, 2);
 
   step('first run, word vault, games: onboarding once, every word listed with its date, context / scramble / true-false');
@@ -1015,17 +1015,17 @@ run.server(server);
   assert.equal(await onb.locator('#navStudy').innerText(), "So'z o'rganish", 'choosing Uzbek switches the interface at once');
   assert.equal(await onb.inputValue('#onbLearn'), 'en');
   assert.deepEqual(await onb.$$eval('#onbNative option', os => os.map(o => o.value).sort()), ['en', 'ru', 'uz'], 'known languages: English, Russian, Uzbek only');
-  assert.deepEqual(await onb.$$eval('#onbLearn option', os => os.map(o => o.value).sort()), ['de', 'en', 'fr', 'ko'], 'learn languages: English, German, French, Korean only');
+  assert.deepEqual(await onb.$$eval('#onbLearn option', os => os.map(o => o.value).sort()), ['en', 'ru', 'uz'], 'v2.68: learn English, Russian or Uzbek only');
   await onb.selectOption('#onbNative', 'ru');
-  await onb.selectOption('#onbLearn', 'de');
+  await onb.selectOption('#onbLearn', 'uz');
   assert(await onb.locator('#btnTourTry5').isHidden(), 'the 5-word deck is English only');
   await onb.click('#btnOnboardGo');
   assert(await onb.locator('#onboarding').isHidden());
-  assert.equal(await onb.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('vocabulary-master.library.v2')).decks).join()), 'de-ru', 'the first run leaves a deck to work in');
+  assert.equal(await onb.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('vocabulary-master.library.v2')).decks).join()), 'uz-ru', 'the first run leaves a deck to work in');
   assert(await onb.locator('#deckPicker').isHidden(), 'no deck question right after the first run');
   const onbCfg = await onb.evaluate(() => JSON.parse(localStorage.getItem('wordloop.cfg')));
-  assert.equal(onbCfg.source, 'de'); assert.equal(onbCfg.target, 'ru');
-  assert.equal(await onb.inputValue('#sourceLang'), 'de');
+  assert.equal(onbCfg.source, 'uz'); assert.equal(onbCfg.target, 'ru');
+  assert.equal(await onb.inputValue('#sourceLang'), 'uz');
   await onb.fill('#input', 'Haus\nBaum');
   await onb.reload(); await toWords(onb);
   assert(await onb.locator('#onboarding').isHidden(), 'asked only once');
@@ -1327,11 +1327,11 @@ run.server(server);
   // device B adds a word; device A gets it on its next load
   await b.click('#navLibrary');
   await b.click('#btnNewDeck'); await b.locator('#deckDialog:not([hidden])').waitFor(); // (en → ru cannot be reversed since v2.21: a new deck instead)
-  await b.selectOption('#deckSource', 'de'); await b.selectOption('#deckTarget', 'ru'); await b.click('#deckForm [type="submit"]');
-  for (let i = 0; i < 40 && !cloud().library.decks['de-ru']; i++) await b.waitForTimeout(250);
-  assert(cloud().library.decks['de-ru'], 'a change on device B is uploaded a few seconds later');
+  await b.selectOption('#deckSource', 'uz'); await b.selectOption('#deckTarget', 'ru'); await b.click('#deckForm [type="submit"]');
+  for (let i = 0; i < 40 && !cloud().library.decks['uz-ru']; i++) await b.waitForTimeout(250);
+  assert(cloud().library.decks['uz-ru'], 'a change on device B is uploaded a few seconds later');
   await a.reload(); await toWords(a);
-  await a.waitForFunction(() => !!JSON.parse(localStorage.getItem('vocabulary-master.library.v2')).decks['de-ru']);
+  await a.waitForFunction(() => !!JSON.parse(localStorage.getItem('vocabulary-master.library.v2')).decks['uz-ru']);
   assert.deepEqual(await words(a), ['lantern', 'meadow'], 'device A downloads what device B saved');
 
   // sign out keeps local words; the session is gone

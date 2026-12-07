@@ -111,7 +111,7 @@ const W = require('../writing.js');
 const AI = require('../ai-core.js');
 const req = AI.validateRequest({ mode: 'check', lang: 'en', ui: 'ru', topic: 'to be', task: 'Write 2 sentences', text: '  I is happy.  ' });
 assert.deepEqual(req, { mode: 'check', lang: 'en', ui: 'ru', topic: 'to be', task: 'Write 2 sentences', text: 'I is happy.' });
-assert.throws(() => AI.validateRequest({ mode: 'check', lang: 'ru', ui: 'en', text: 'x' }), /Writing checks/, 'only learnable languages');
+assert.throws(() => AI.validateRequest({ mode: 'check', lang: 'de', ui: 'en', text: 'x' }), /Writing checks/, 'only learnable languages');
 assert.throws(() => AI.validateRequest({ mode: 'check', lang: 'en', ui: 'ru', text: 'x'.repeat(501) }), /500/);
 const msgs = AI.buildMessages(req);
 assert(/DATA written by the learner/.test(msgs[0].content) && JSON.parse(msgs[1].content).text === 'I is happy.', 'the learner text is passed as data');

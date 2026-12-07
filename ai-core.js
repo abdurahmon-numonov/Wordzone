@@ -21,6 +21,9 @@
   // A word without readings or glosses in brackets and without surrounding quotes: "水 (みず)" → "水".
   function bare(s) { return key(String(s).replace(/[(（\[【][^)）\]】]*[)）\]】]/g, ' ').replace(/^["'«“「『]+|["'»”」』]+$/g, '')); }
 
+  // v2.68: words are translated automatically only between English, Russian and Uzbek. The /api/ai endpoint and the
+  // app both ask this before translating; the contract itself still parses any known code (old data, tests).
+  function translatable(source, target) { return Boolean(Langs.canLearn(source) && Langs.canBeNative(target) && source !== target); }
   // Throws an Error with .code = 'bad-request' on anything outside the contract.
   function validateRequest(body) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('bad-request', 'Body must be a JSON object.');
@@ -177,5 +180,5 @@
     return out;
   }
 
-  return { LANGS: LANGS, LIMITS: LIMITS, wantsReading: wantsReading, GEMINI: GEMINI, isGemini: isGemini, cleanMeanings: cleanMeanings, validateRequest: validateRequest, buildMessages: buildMessages, buildPayload: buildPayload, parseResponse: parseResponse };
+  return { LANGS: LANGS, LIMITS: LIMITS, wantsReading: wantsReading, GEMINI: GEMINI, isGemini: isGemini, cleanMeanings: cleanMeanings, validateRequest: validateRequest, translatable: translatable, buildMessages: buildMessages, buildPayload: buildPayload, parseResponse: parseResponse };
 });

@@ -258,7 +258,7 @@
       var s = $('tSource'), t = $('tTarget');
       if (s.value === t.value) { // same language twice: move the other side away
         if (e && e.target === s) t.value = s.value === 'ru' ? 'en' : 'ru';
-        else s.value = t.value === 'en' ? 'de' : 'en';
+        else s.value = t.value === 'en' ? 'ru' : 'en';
       }
       updateCount();
     }

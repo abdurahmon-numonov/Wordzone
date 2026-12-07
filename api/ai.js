@@ -157,6 +157,9 @@ module.exports = async (req, res) => {
   try { request = core.validateRequest(body); }
   catch (e) { return error(res, 400, 'bad-request', e.message); }
 
+  // v2.68: only English, Russian and Uzbek are translated; old decks in other languages are not sent to the AI.
+  if (!request.mode && !core.translatable(request.source, request.target)) return error(res, 400, 'bad-request', 'Translation is available between English, Russian and Uzbek only.');
+
   // Shared cache (translate mode only): words someone already translated cost no AI request and no rate limit.
   const translate = !request.mode;
   let hits = [];

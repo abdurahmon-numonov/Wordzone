@@ -7,17 +7,16 @@ const S = require('../share.js');
 const G = require('../games.js');
 
 // --- registry ---
-assert.deepEqual(Lg.LEARN_CODES.slice().sort(), ['de', 'en', 'fr', 'ko'], 'v2.56.14: learn English, German, French, Korean');
+assert.deepEqual(Lg.LEARN_CODES.slice().sort(), ['en', 'ru', 'uz'], 'v2.68: only English, Russian and Uzbek, each learnable from another');
 assert.deepEqual(Lg.NATIVE_CODES.slice().sort(), ['en', 'ru', 'uz'], 'v2.56.14: you already know English, Russian or Uzbek');
-for (const c of ['es', 'it', 'ja', 'zh']) assert(Lg.isLegacy(c) && Lg.isKnown(c) && !Lg.canLearn(c) && !Lg.canBeNative(c), c + ': kept only for old decks');
-assert(Lg.isArchivedPair('es', 'ru') && Lg.isArchivedPair('en', 'de'), 'old Spanish decks and "I know German" decks are archived, not lost');
+for (const c of ['es', 'it', 'ja', 'zh', 'de', 'fr', 'ko']) assert(Lg.isLegacy(c) && Lg.isKnown(c) && !Lg.canLearn(c) && !Lg.canBeNative(c), c + ': kept only for old decks');
+assert(Lg.isArchivedPair('es', 'ru') && Lg.isArchivedPair('en', 'de') && Lg.isArchivedPair('de', 'ru'), 'old Spanish and German decks are archived, not lost');
 assert.equal(Lg.KNOWN_CODES.length, 20, 'all 20 historic codes stay known');
 assert.equal(new Set(Lg.KNOWN_CODES).size, 20, 'no duplicate codes');
-assert(!Lg.canLearn('uz') && Lg.canBeNative('uz'), 'Uzbek is a native and interface language, not one to learn (v2.32)');
-assert(!Lg.canLearn('ru') && Lg.canBeNative('ru'), 'Russian is native-only');
+assert(Lg.canLearn('uz') && Lg.canBeNative('uz') && Lg.canLearn('ru') && Lg.canBeNative('ru'), 'v2.68: Russian and Uzbek can be learned and be the translation');
 assert(Lg.isLegacy('tr') && !Lg.canLearn('tr') && !Lg.canBeNative('tr') && Lg.isKnown('tr'));
 assert(!Lg.isKnown('xx') && !Lg.isKnown('__proto__') && Lg.get('xx') === null);
-assert(Lg.isArchivedPair('ru', 'en'), 'learning Russian is archived');
+assert(!Lg.isArchivedPair('ru', 'en') && !Lg.isArchivedPair('uz', 'ru'), 'v2.68: learning Russian or Uzbek is a normal deck');
 assert(Lg.isArchivedPair('en', 'tr') && Lg.isArchivedPair('tr', 'ru'));
 assert(!Lg.isArchivedPair('en', 'ru') && !Lg.isArchivedPair('en', 'uz'));
 assert.equal(Lg.get('zh').reading, 'pinyin');
@@ -27,7 +26,7 @@ Lg.LIST.forEach(l => {
   if (l.role === 'learn') assert(l.grammarFeatures.length > 0, l.code + ' lists grammar features');
 });
 assert.throws(() => { Lg.LIST.push({}); }, 'the list is frozen');
-console.log('✓ registry: 9 learning languages, Russian native-only, 10 archived codes still known');
+console.log('✓ registry: English, Russian, Uzbek only; German, French, Korean and older codes kept for old decks');
 
 // --- Uzbek apostrophes ---
 const OK = 'ʻ', TQ = 'ʼ';
@@ -125,6 +124,8 @@ assert(/hiragana/.test(AI.buildMessages(jaReq)[0].content), 'kana reading is ask
 assert(!/Pinyin/.test(AI.buildMessages(jaReq)[0].content));
 assert.equal(AI.parseResponse(JSON.stringify({ items: [{ original: '日本', translation: 'Япония', reading: 'にほん' }] }), jaReq)[0].reading, 'にほん');
 assert.equal(Lg.get('ja').reading, 'kana');
+assert(AI.translatable('en', 'ru') && AI.translatable('ru', 'uz') && AI.translatable('uz', 'en'), 'v2.68: English, Russian, Uzbek both ways');
+assert(!AI.translatable('de', 'ru') && !AI.translatable('tr', 'ru') && !AI.translatable('en', 'en'), 'other languages are never translated');
 console.log('✓ AI contract: legacy codes accepted, unknown rejected, Pinyin for zh, kana for ja, Uzbek normalised');
 
 // --- voice choice ---

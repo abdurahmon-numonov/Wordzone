@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.68.1'; // the one place the shown version lives (footer)
+  var VERSION = '2.69.0'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -231,6 +231,7 @@
     'ready.soon': ['Скоро здесь появятся готовые наборы слов.', 'Ready-made word sets are coming here soon.', "Tez orada bu yerda tayyor so'z to'plamlari paydo bo'ladi."],
     // v2.58: the first ready-made deck
     'ready.sub': ['Выбери колоду — она появится в «Моей библиотеке» с переводом на твой язык.', 'Pick a deck — it lands in “My library” with translations in your language.', "To'plamni tanlang — u «Mening kutubxonam»ga sizning tilingizdagi tarjima bilan qo'shiladi."],
+    'ready.sat2D': ['Ещё 500 частых слов SAT и B2 — без повторов из Edition 1: связки, глаголы, слова тона.', '500 more frequent SAT and B2 words — none repeated from Edition 1: transitions, verbs, tone words.', "Yana 500 ta tez-tez uchraydigan SAT va B2 so'zlari — Edition 1 dagilar takrorlanmaydi: bog'lovchilar, fe'llar, ohang so'zlari."],
     'ready.sat1D': ['500 самых частых слов SAT: определение, пример и перевод.', '500 high-frequency SAT words with a definition, an example and a translation.', "SAT'dagi eng ko'p uchraydigan 500 so'z: ta'rif, misol va tarjima."],
     'ready.ielts1D': ['91 слово для описания графиков, таблиц, процессов и карт: определение, пример и перевод.', '91 words for describing graphs, tables, processes and maps, each with a definition, an example and a translation.', "Grafik, jadval, jarayon va xaritalarni tasvirlash uchun 91 ta so'z: ta'rif, misol va tarjima."],
     'ready.add': ['Добавить себе', 'Add to my decks', "O'zimga qo'shish"],

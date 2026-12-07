@@ -503,19 +503,32 @@
 .side-decks-block { display:flex; flex-direction:column; }
 .side-decks-block .side-group-row { gap:8px; }
 .side-decks-block .side-group { flex:1; }
-.side-count { margin-top:10px; font:500 10px var(--font-mono); color:var(--muted); letter-spacing:.04em; }
-.side-count.is-full { color:var(--gold); font-weight:700; }
-.side-plus[aria-disabled="true"] { background:transparent; color:var(--muted); border-style:dashed; cursor:not-allowed; }
-.side-decks { list-style:none; margin:2px 0 0; padding:0; display:flex; flex-direction:column; gap:2px; max-height:286px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
-.side-deck { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; column-gap:8px; align-items:center; width:100%; padding:8px 12px 8px 14px; border:0; border-radius:10px; background:none; color:var(--text); text-align:left; cursor:pointer; font:inherit; }
-.side-deck:hover { background:var(--bg); }
+/* v2.71 — "My decks": each deck is a small card with a coloured cover (its pair), name, word count and a mastered bar. */
+.side-count { margin-top:10px; padding:2px 8px; border-radius:999px; background:color-mix(in srgb, var(--muted) 14%, transparent); font:600 10px/1.5 var(--font-mono); color:var(--muted); letter-spacing:.04em; }
+.side-count.is-full { color:var(--gold); background:color-mix(in srgb, var(--gold) 16%, transparent); font-weight:700; }
+.side-decks-block .side-plus { width:28px; height:28px; border:0; border-radius:9px; background:color-mix(in srgb, var(--amber) 18%, transparent); color:var(--amber); font:600 18px/1 var(--font-ui); transition:background-color .15s, color .15s, transform .15s; }
+.side-decks-block .side-plus:hover { background:var(--amber); color:var(--surface); transform:rotate(90deg); }
+.side-decks-block .side-plus:focus-visible { outline:2px solid var(--amber); outline-offset:2px; }
+.side-plus[aria-disabled="true"], .side-decks-block .side-plus[aria-disabled="true"]:hover { background:transparent; color:var(--muted); border:1px dashed var(--stroke); cursor:not-allowed; transform:none; }
+.side-decks { list-style:none; margin:4px 0 0; padding:2px; display:flex; flex-direction:column; gap:6px; max-height:320px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.side-deck { position:relative; display:grid; grid-template-columns:38px minmax(0,1fr) auto; grid-template-rows:auto auto auto; column-gap:11px; align-items:center; width:100%; padding:9px 12px 10px 9px; border:1px solid transparent; border-radius:14px; background:none; color:var(--text); text-align:left; cursor:pointer; transition:background-color .15s, border-color .15s, box-shadow .2s; }
+.side-deck:hover { background:var(--bg); border-color:var(--stroke-soft); }
 .side-deck:focus-visible { outline:2px solid var(--amber); outline-offset:-2px; }
-.side-deck-name { grid-column:1; font:500 13px/1.3 var(--font-ui); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.side-deck-meta { grid-column:1; font:10px/1.4 var(--font-mono); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.side-deck-due { grid-column:2; grid-row:1 / span 2; min-width:22px; height:20px; padding:0 6px; border-radius:10px; background:var(--gold); color:#1c2233; font:700 10px/20px var(--font-ui); text-align:center; }
-.side-deck.active { background:var(--bg); }
-.side-deck.active::before { content:''; position:absolute; left:3px; top:9px; bottom:9px; width:3px; border-radius:3px; background:var(--amber); }
+.side-deck-cover { grid-column:1; grid-row:1 / span 3; width:38px; height:38px; border-radius:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  background:linear-gradient(140deg, oklch(0.66 0.13 var(--deck-hue, 280)), oklch(0.48 0.15 calc(var(--deck-hue, 280) + 35)));
+  color:#fff; box-shadow:inset 0 1px 0 rgb(255 255 255 / .25), 0 3px 8px -3px oklch(0.4 0.15 var(--deck-hue, 280) / .6); transition:transform .2s; }
+.side-deck-cover b { font:700 11px/1 var(--font-mono); letter-spacing:.04em; }
+.side-deck-cover i { font:600 8.5px/1 var(--font-mono); font-style:normal; letter-spacing:.06em; opacity:.8; }
+.side-deck:hover .side-deck-cover { transform:translateY(-1px) rotate(-3deg); }
+.side-deck-name { grid-column:2; grid-row:1; min-width:0; font:600 13.5px/1.3 var(--font-ui); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.side-deck-meta { grid-column:2 / span 2; grid-row:2; margin-top:1px; font:500 10.5px/1.4 var(--font-mono); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.side-deck-bar { grid-column:2 / span 2; grid-row:3; display:block; height:3px; margin-top:5px; border-radius:3px; background:color-mix(in srgb, var(--muted) 18%, transparent); overflow:hidden; }
+.side-deck-bar i { display:block; height:100%; min-width:0; border-radius:inherit; background:linear-gradient(90deg, var(--amber), var(--gold)); transition:width .4s; }
+.side-deck-due { grid-column:3; grid-row:1; justify-self:end; display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:18px; padding:0 7px; border-radius:999px; background:color-mix(in srgb, var(--gold) 28%, transparent); color:var(--text); font:700 10.5px/1 var(--font-mono); transition:opacity .15s; }
+.side-deck.active { background:color-mix(in srgb, var(--amber) 11%, var(--surface)); border-color:color-mix(in srgb, var(--amber) 35%, transparent); box-shadow:0 8px 20px -14px var(--amber); }
+.side-deck.active::before { display:none; }
 .side-deck.active .side-deck-name { font-weight:700; }
+.side-deck.active .side-deck-cover { box-shadow:0 0 0 2px var(--surface), 0 0 0 4px color-mix(in srgb, var(--amber) 70%, transparent); }
 .side-decks-empty { margin:4px 12px 0; color:var(--muted); }
 .deck-full-note { margin:8px 10px 0; padding:9px 11px; border:1px solid color-mix(in srgb,var(--gold) 55%,transparent); border-radius:10px; background:color-mix(in srgb,var(--gold) 10%,transparent); color:var(--text); line-height:1.45; }
 .deck-full-note .link { font-size:inherit; padding:0; }
@@ -803,11 +816,14 @@ button.stop.done:hover .stop-node { color:var(--bg); border-color:var(--emerald)
 
 /* v2.24 — the sidebar deck rows get the same "⋯" menu. */
 .side-deck-row { position:relative; display:flex; align-items:center; }
-.side-deck-row .side-deck { padding-right:34px; }
-.side-deck-more { position:absolute; right:4px; top:50%; translate:0 -50%; width:28px; height:28px; border:0; border-radius:8px; background:none; color:var(--muted); font:700 15px/1 var(--font-ui); cursor:pointer; display:grid; place-items:center; }
-.side-deck-more:hover, .side-deck-more[aria-expanded="true"] { background:var(--bg); color:var(--text); }
+.side-deck-row .side-deck { padding-right:12px; }
+.side-deck-more { position:absolute; right:5px; top:50%; translate:0 -50%; width:28px; height:28px; border:0; border-radius:8px; background:none; color:var(--muted); font:700 15px/1 var(--font-ui); cursor:pointer; display:grid; place-items:center; opacity:0; transition:opacity .15s, background-color .15s; }
+.side-deck-row:hover .side-deck-more, .side-deck-row:focus-within .side-deck-more, .side-deck-more[aria-expanded="true"] { opacity:1; background:color-mix(in srgb, var(--surface) 70%, transparent); }
+.side-deck-row:is(:hover, :focus-within) .side-deck-due { opacity:0; }
+.side-deck-more:hover, .side-deck-more[aria-expanded="true"] { background:color-mix(in srgb, var(--muted) 16%, transparent); color:var(--text); }
 .side-deck-more:focus-visible { outline:2px solid var(--gold); outline-offset:-2px; }
-.side-deck-row .side-deck-due { margin-right:4px; }
+@media (hover:none) { .side-deck-row .side-deck { padding-right:38px; } .side-deck-more { opacity:1; } .side-deck-row:is(:hover, :focus-within) .side-deck-due { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .side-deck, .side-deck-cover, .side-deck-bar i, .side-decks-block .side-plus { transition:none; } .side-deck:hover .side-deck-cover, .side-decks-block .side-plus:hover { transform:none; } }
 
 /* v2.24 — the lesson as a guided path: notice → rule in parts → build → fix → write. */
 .lesson-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }

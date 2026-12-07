@@ -2388,9 +2388,21 @@
     list.textContent = '';
     keys.forEach(function (k) {
       var d = library.decks[k], due = todayCount(d), on = k === state.cfg.deck;
+      // v2.71: a coloured cover with the pair, the name, the word count and a thin "mastered" bar.
+      var mastered = d.cards.filter(function (c) { return c.streak >= 2; }).length;
+      var pct = d.cards.length ? Math.round(mastered / d.cards.length * 100) : 0;
+      var hue = 0; for (var hi = 0; hi < k.length; hi++) hue = (hue * 31 + k.charCodeAt(hi)) % 360;
+      var cover = h('span', { className: 'side-deck-cover', 'aria-hidden': 'true' }, [
+        h('b', { text: d.source.toUpperCase() }), h('i', { text: d.target.toUpperCase() })
+      ]);
+      cover.style.setProperty('--deck-hue', String(hue));
+      var bar = h('span', { className: 'side-deck-bar', 'aria-hidden': 'true' }, [h('i')]);
+      bar.firstChild.style.width = pct + '%';
       var b = h('button', { className: 'side-deck' + (on ? ' active' : ''), type: 'button' }, [
+        cover,
         h('span', { className: 'side-deck-name', text: deckLabel(d) }),
-        h('span', { className: 'side-deck-meta', text: d.source.toUpperCase() + ' → ' + d.target.toUpperCase() + ' · ' + trn('words.count', d.cards.length) })
+        h('span', { className: 'side-deck-meta', text: trn('words.count', d.cards.length) + (mastered ? ' · ' + pct + '%' : '') }),
+        bar
       ]);
       if (due) { var badge = h('span', { className: 'side-deck-due', text: String(due) }); badge.setAttribute('title', tr('decks.due', { n: due })); b.appendChild(badge); }
       if (on) b.setAttribute('aria-current', 'true');

@@ -523,7 +523,7 @@ run.server(server);
   await waitToast(page, 'Список скопирован');
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   assert(copied.split('\n').every(line => / - /.test(line)), 'the deck is copied as "word - translation" lines');
-  await page.click('.side-deck:has(.side-deck-meta:text-matches("^EN → RU"))'); // the test follows the working deck
+  await page.click('.side-deck:has(.side-deck-cover:text-matches("^ENRU$"))'); // the test follows the working deck
   await page.click('#navTest');
   assert.equal(await page.inputValue('#quizDeck'), 'en-ru');
   assert(await page.locator('.quiz-panel').isHidden() && await page.locator('.match-panel').isHidden(), 'v2.57.5: the test screen opens on its tiles');

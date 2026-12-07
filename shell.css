@@ -1428,3 +1428,5 @@ html[data-land="review"] #screen-start { display:none; } /* learners never see t
 /* v2.66: where the day stands, under the session summary */
 .sum-pace { margin:10px auto 0; max-width:42ch; padding:10px 14px; border-radius:12px; background:var(--bg); border:1px solid var(--stroke-soft); font-size:13.5px; line-height:1.5; color:var(--text); }
 .sum-pace[hidden] { display:none; }
+/* v2.69.1: a deck whose card could not be drawn still shows its name and two ways in */
+.deck-item.deck-broken { padding-top: 20px; }

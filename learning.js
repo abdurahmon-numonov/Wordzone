@@ -183,6 +183,36 @@
       .sort(function (a, b) { return (b.lapses || 0) - (a.lapses || 0) || (a.reps || 0) - (b.reps || 0); });
   }
 
+  // v2.69.1: repair a stored library in place, so one bad record never stops the app from drawing it.
+  // Decks are never dropped: a deck keeps its words; only records that are not words at all are removed,
+  // a missing translation becomes '—' (translated later) and a deck without a word list gets an empty one.
+  // Returns how many things were repaired.
+  function repairLibrary(lib) {
+    var fixed = 0;
+    if (!lib || typeof lib !== 'object') return 0;
+    if (!lib.decks || typeof lib.decks !== 'object' || Array.isArray(lib.decks)) { lib.decks = {}; fixed++; }
+    Object.keys(lib.decks).forEach(function (k) {
+      var d = lib.decks[k];
+      if (!d || typeof d !== 'object' || Array.isArray(d)) { delete lib.decks[k]; fixed++; return; }
+      if (typeof d.source !== 'string' || typeof d.target !== 'string') {
+        var m = /^([a-z]{2})-([a-z]{2})/.exec(k);
+        if (!m) { delete lib.decks[k]; fixed++; return; }
+        d.source = m[1]; d.target = m[2]; fixed++;
+      }
+      if (!Array.isArray(d.cards)) { d.cards = []; fixed++; }
+      var before = d.cards.length;
+      d.cards = d.cards.filter(function (c) { return c && typeof c === 'object' && typeof c.original === 'string' && c.original.trim(); });
+      fixed += before - d.cards.length;
+      d.cards.forEach(function (c) {
+        if (typeof c.translation !== 'string') { c.translation = c.translation == null ? '—' : String(c.translation); fixed++; }
+        if (c.examples != null && !Array.isArray(c.examples)) { c.examples = []; fixed++; }
+      });
+    });
+    if (!lib.history || typeof lib.history !== 'object') { lib.history = {}; fixed++; }
+    if (!lib.streak || typeof lib.streak !== 'object') { lib.streak = { count: 0, last: null, freezes: 2 }; fixed++; }
+    return fixed;
+  }
+
   // ---- progress statistics (pure; the progress screen only draws them) ----
   function isTranslated(c) { return c && c.translation && c.translation !== '—'; }
   // A card that was never answered has no schedule at all.
@@ -500,5 +530,5 @@
     return { decks: keys.length, words: keys.reduce(function (n, k) { return n + library.decks[k].cards.length; }, 0) };
   }
   return { forecast: forecast, maturity: maturity, weakest: weakest, accuracy: accuracy, longestStreak: longestStreak, trimHistory: trimHistory,
-    backupFile: backupFile, restoreBackup: restoreBackup, librarySize: librarySize, day: day, gap: gap, reconcile: reconcile, complete: complete, validate: validate, grade: grade, schedule: schedule, quiz: quiz, swapPairs: swapPairs, reverseCards: reverseCards, hint: hint, pick: pick, session: session, todays: todays, NEW_PER_DAY: NEW_PER_DAY, BATCH: BATCH, PACE_MIN: PACE_MIN, pairs: pairs, activity: activity, status: status, mergeLibrary: mergeLibrary, DECK_KEY: DECK_KEY, deckId: deckId, deckKey: deckKey, cleanName: cleanName, keyFor: keyFor, NAME_MAX: NAME_MAX, MAX_DECKS: MAX_DECKS, deckCount: deckCount, canAddDeck: canAddDeck, cleanCourse: cleanCourse, mergeCourse: mergeCourse, cleanMeanings: cleanMeanings, cleanTarget: cleanTarget, planTarget: planTarget, learnedCount: learnedCount, knownSeries: knownSeries, TARGET_MAX_WORDS: TARGET_MAX_WORDS };
+    backupFile: backupFile, restoreBackup: restoreBackup, librarySize: librarySize, day: day, gap: gap, reconcile: reconcile, complete: complete, validate: validate, grade: grade, schedule: schedule, quiz: quiz, swapPairs: swapPairs, reverseCards: reverseCards, hint: hint, pick: pick, session: session, todays: todays, repairLibrary: repairLibrary, NEW_PER_DAY: NEW_PER_DAY, BATCH: BATCH, PACE_MIN: PACE_MIN, pairs: pairs, activity: activity, status: status, mergeLibrary: mergeLibrary, DECK_KEY: DECK_KEY, deckId: deckId, deckKey: deckKey, cleanName: cleanName, keyFor: keyFor, NAME_MAX: NAME_MAX, MAX_DECKS: MAX_DECKS, deckCount: deckCount, canAddDeck: canAddDeck, cleanCourse: cleanCourse, mergeCourse: mergeCourse, cleanMeanings: cleanMeanings, cleanTarget: cleanTarget, planTarget: planTarget, learnedCount: learnedCount, knownSeries: knownSeries, TARGET_MAX_WORDS: TARGET_MAX_WORDS };
 });

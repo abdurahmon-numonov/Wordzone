@@ -3350,9 +3350,10 @@
 
   function renderLibrary() {
     var host = $('libraryGrid'); host.innerHTML = '';
-    renderActivity(); renderSearch();
+    // v2.69.1: a side block that fails (activity map, search, filters) must never take the deck list down with it.
+    safely('activity', renderActivity); safely('search', renderSearch);
     var allKeys = Object.keys(library.decks);
-    fillLangFilter(allKeys);
+    safely('filters', function () { fillLangFilter(allKeys); });
     // A quiet, one-time note when some decks use a language that is no longer offered.
     var noteSeen = false;
     try { noteSeen = localStorage.getItem('vm.legacy-notice') === '1'; } catch (e) {}
@@ -3374,7 +3375,26 @@
       host.querySelector('button').onclick = function () { navigateLearning('screen-setup'); };
       return;
     }
-    keys.forEach(function (key) {
+    keys.forEach(function (key) { safely('deck ' + key, function () { renderDeckCard(host, key); }, function () { host.appendChild(brokenDeckCard(key)); }); });
+    if (!$('vaultPanel').hidden) safely('vault', renderVault);
+    if (window.VMMotion) safely('motion', function () { window.VMMotion.library(); });
+  }
+  // Runs one part of a screen; an error is logged and, if given, a fallback is shown instead of a blank page.
+  function safely(what, fn, fallback) {
+    try { fn(); } catch (e) { try { console.error('[Wordzone] ' + what + ':', e); } catch (x) {} if (fallback) { try { fallback(e); } catch (x) {} } }
+  }
+  // A deck whose card could not be drawn still shows up: its name, its size, and the way to practise or open it.
+  function brokenDeckCard(key) {
+    var d = library.decks[key] || {}, n = Array.isArray(d.cards) ? d.cards.length : 0;
+    var go = h('button', { className: 'btn primary', type: 'button', text: tr('deck.practiceAll') });
+    var edit = h('button', { className: 'btn', type: 'button', text: tr('deck.edit') });
+    go.onclick = function () { if (n) practiceDeck(d, 'all'); };
+    edit.onclick = function () { openDeckEditor(key); };
+    return h('article', { className: 'deck-item deck-broken' }, [
+      h('h2', { className: 'deck-name', text: d.name || key }), h('p', { text: trn('words.count', n) }), h('div', { className: 'actions' }, [go, edit])
+    ]);
+  }
+  function renderDeckCard(host, key) {
       var d = library.decks[key];
       var mastered = d.cards.filter(function (c) { return c.streak >= 2; }).length;
       var due = todayCount(d), hard = L.pick(d.cards, 'hard').length;
@@ -3420,9 +3440,6 @@
       };
       function deleteThisDeck() { confirmDeleteDeck(key); }
       host.appendChild(panel);
-    });
-    if (!$('vaultPanel').hidden) renderVault();
-    if (window.VMMotion) window.VMMotion.library();
   }
   // v2.61: a big deck's pace — new words a day and cards per session — right on its card.
   function paceRow(d) {
@@ -3809,7 +3826,11 @@
   function initLearningUI() {
     try {
       var raw = JSON.parse(localStorage.getItem(LIBRARY_KEY) || 'null');
-      if (raw && raw.decks && raw.streak && raw.history) library = raw;
+      if (raw && raw.decks) { // v2.69.1: repaired, not thrown away: a damaged record must not hide the decks
+        var repaired = L.repairLibrary(raw);
+        if (repaired) try { console.warn('[Wordzone] repaired ' + repaired + ' damaged records in the library'); } catch (x) {}
+        library = raw;
+      }
     } catch(e) {}
     // The daily aggregate stays compact: two years are plenty for the progress screen.
     library.history = L.trimHistory(library.history, 730, L.day());
@@ -4489,7 +4510,7 @@
     var c = state.cfg;
     return { v: 1, library: library, cfg: { source: c.source, target: c.target, dir: c.dir, mode: c.mode, simple: c.simple, deck: c.deck } }; // never the API key
   }
-  function cleanLibrary(lib) { try { return L.restoreBackup(L.backupFile(lib), CODES, grammarCleaner()); } catch (e) { return null; } }
+  function cleanLibrary(lib) { try { lib = JSON.parse(JSON.stringify(lib)); L.repairLibrary(lib); return L.restoreBackup(L.backupFile(lib), CODES, grammarCleaner()); } catch (e) { return null; } } // v2.69.1: repair first, so one bad record never discards the whole cloud copy
   function grammarCleaner() { return window.VMGrammar ? window.VMGrammar.cleanStore : null; }
   function applySyncData(data) {
     var lib = data && cleanLibrary(data.library);

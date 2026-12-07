@@ -334,3 +334,22 @@ assert.equal(L.session(mk(24), {}, now).cards.length, 24); assert.equal(L.sessio
 assert.equal(L.session([{ original: 'x', translation: '—' }], {}, now).cards.length, 0);
 console.log('✓ session: 20 new a day in deck order, portions of 20 with reviews first, extra new on request, limits off with 0, known words free, small decks unlimited');
 }
+
+// v2.69.1: a damaged stored library is repaired, never thrown away
+{
+  const lib = { decks: {
+    'en-ru:a': { source: 'en', target: 'ru', name: 'A', cards: [null, { original: 'apple', translation: 'яблоко' }, { original: 'pear' }, 'junk', { translation: 'x' }, { original: 'plum', translation: 5, examples: 'bad' }] },
+    'en-uz:b': { name: 'no codes', cards: 'oops' },
+    'garbage': null, 'zz': { cards: [] }
+  }, history: null };
+  const n = L.repairLibrary(lib);
+  assert(n > 0, 'repairs are counted');
+  assert.deepEqual(Object.keys(lib.decks).sort(), ['en-ru:a', 'en-uz:b'], 'decks are kept; only non-decks go');
+  assert.deepEqual(lib.decks['en-ru:a'].cards.map(c => c.original), ['apple', 'pear', 'plum'], 'only records that are not words are removed');
+  assert.equal(lib.decks['en-ru:a'].cards[1].translation, '—', 'a missing translation waits to be translated');
+  assert.equal(lib.decks['en-ru:a'].cards[2].translation, '5'); assert.deepEqual(lib.decks['en-ru:a'].cards[2].examples, []);
+  assert.equal(lib.decks['en-uz:b'].source, 'en'); assert.equal(lib.decks['en-uz:b'].target, 'uz'); assert.deepEqual(lib.decks['en-uz:b'].cards, []);
+  assert.deepEqual(lib.history, {}); assert.equal(lib.streak.count, 0);
+  assert.equal(L.repairLibrary(lib), 0, 'a healthy library needs nothing');
+  console.log('✓ repairLibrary: damaged records fixed or removed, every deck kept');
+}

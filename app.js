@@ -2648,7 +2648,7 @@
     $('btnReviewGames').onclick = function () { $('navGames').click(); };
     $('btnReviewAdd').onclick = function () { navigateLearning('screen-setup'); $('input').focus({ preventScroll: true }); };
   }
-  var READY_NAMES = { 'sat-1': 'SAT Most Frequent Words — Ed. 1', 'ielts-t1': 'IELTS Writing Task 1 — Key Words' };
+  var READY_NAMES = { 'sat-1': 'SAT Most Frequent Words — Ed. 1', 'sat-2': 'SAT Most Frequent Words — Ed. 2', 'ielts-t1': 'IELTS Writing Task 1 — Key Words' };
   // Keys of the library decks made from a ready deck (one per translation language).
   function readyHave(id) {
     return Object.keys(library.decks).filter(function (k) { var d = library.decks[k]; return d.source === 'en' && d.name === READY_NAMES[id]; });

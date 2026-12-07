@@ -49,3 +49,12 @@ for (const card of cards) {
   assert(names[card.id].length <= 60, card.id + ': deck name fits NAME_MAX');
 }
 console.log('✓ Ready decks: ' + cards.map(c => c.id).join(', ') + ' — files, cards, names and counts line up; every word row is complete');
+
+// v2.69: SAT Edition 2 never repeats a word from Edition 1
+{
+  const words = id => new Set(JSON.parse(fs.readFileSync(path.join(root, 'decks', id + '.json'), 'utf8')).words.map(w => w[0].toLowerCase()));
+  const one = words('sat-1'), two = words('sat-2');
+  assert.deepEqual([...two].filter(w => one.has(w)), [], 'SAT Ed. 2 shares no word with Ed. 1');
+  assert.equal(two.size, 500, 'SAT Ed. 2 has 500 different words');
+  console.log('✓ SAT Ed. 1 + Ed. 2: 1000 different words');
+}

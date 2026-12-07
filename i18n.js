@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.64.3'; // the one place the shown version lives (footer)
+  var VERSION = '2.66.2'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -189,6 +189,25 @@
     'prefs.aiP': ['бесплатный ключ Google Gemini, перевод как в хорошем словаре.', 'a free Google Gemini key, translations like a good dictionary.', "bepul Google Gemini kaliti, yaxshi lug'atdagidek tarjima."],
     'today.kicker': ['Сегодня', 'Today', 'Bugun'],
     'today.due': [['{n} слово ждёт повторения', '{n} слова ждут повторения', '{n} слов ждут повторения'], ['{n} word to review', '{n} words to review'], ["{n} ta so'z takrorlashni kutmoqda"]],
+    'today.words': [['{n} слово на сегодня', '{n} слова на сегодня', '{n} слов на сегодня'], ['{n} word for today', '{n} words for today'], ["Bugun uchun {n} ta so'z"]],
+    'pace.deck': ['Колода «{n}»:', 'Deck “{n}”:', "«{n}» to'plami:"],
+    'pace.reviews': ['повторить {n}', '{n} to review', '{n} ta takrorlash'],
+    'pace.fresh': ['новых {n}', '{n} new', '{n} ta yangi'],
+    'pace.go': ['Начать учить →', 'Start learning →', "O'rganishni boshlash →"],
+    'pace.goPart': ['Начать: первые {n} →', 'Start: the first {n} →', "Boshlash: dastlabki {n} ta →"],
+    'pace.doneTitle': ['На сегодня готово', 'Done for today', 'Bugunga tayyor'],
+    'pace.doneLearned': [['Сегодня ты прошёл {n} слово.', 'Сегодня ты прошёл {n} слова.', 'Сегодня ты прошёл {n} слов.'], ['You went through {n} word today.', 'You went through {n} words today.'], ["Bugun {n} ta so'zdan o'tding."]],
+    'pace.doneSub': ['Остальные {u} — завтра. Повтори сегодняшние, чтобы лучше запомнить, или возьми ещё новых.', 'The other {u} come tomorrow. Repeat today’s words to make them stick, or take more new ones.', "Qolgan {u} tasi — ertaga. Yaxshiroq eslab qolish uchun bugungilarni takrorla yoki yana yangi ol."],
+    'pace.doneSubAll': ['Повтори сегодняшние, чтобы лучше запомнить.', 'Repeat today’s words to make them stick.', "Yaxshiroq eslab qolish uchun bugungilarni takrorla."],
+    'pace.home': ['На главную', 'Home', 'Bosh sahifa'],
+    'pace.repeat': ['Повторить сегодняшние · {n} →', 'Repeat today’s words · {n} →', "Bugungilarni takrorlash · {n} →"],
+    'pace.sumDone': ['✓ На сегодня готово: {n} слов пройдено. Остальные — завтра. На главной можно повторить сегодняшние.', '✓ Done for today: {n} words covered. The rest come tomorrow. You can repeat today’s words from Home.', "✓ Bugunga tayyor: {n} ta so'z. Qolgani — ertaga. Bosh sahifada bugungilarni takrorlash mumkin."],
+    'pace.sumLeft': [['На сегодня осталось ещё {n} слово — продолжи с главной.', 'На сегодня осталось ещё {n} слова — продолжи с главной.', 'На сегодня осталось ещё {n} слов — продолжи с главной.'], ['{n} more word left for today — carry on from Home.', '{n} more words left for today — carry on from Home.'], ["Bugun uchun yana {n} ta so'z qoldi — bosh sahifadan davom et."]],
+    'pace.sumRepeat': ['Повторение сегодняшних слов: расписание не сдвигается, забытые слова вернутся скоро.', 'A repeat of today’s words: the schedule stays as it was, forgotten words come back soon.', "Bugungi so'zlarni takrorlash: jadval o'zgarmaydi, unutilganlari tez qaytadi."],
+    'pace.more': ['Ещё {n} новых сегодня', '{n} more new words today', "Bugun yana {n} ta yangi so'z"],
+    'pace.doneToday': ['Новые слова на сегодня взяты ({n}). Остальные — завтра.', 'Today’s new words are taken ({n}). The rest come tomorrow.', "Bugungi yangi so'zlar olindi ({n}). Qolgani ertaga."],
+    'pace.perDay': ['Новых в день', 'New a day', 'Kuniga yangi'],
+    'pace.perSession': ['За подход', 'Per session', 'Bir martada'],
     'today.dueSub': ['Колода «{n}». Повтори сейчас — так слова держатся в памяти дольше.', 'Deck “{n}”. Review now and the words stay with you longer.', "«{n}» to'plami. Hozir takrorlang — so'zlar xotirada uzoqroq saqlanadi."],
     'today.go': ['Начать повторение →', 'Start reviewing →', 'Takrorlashni boshlash →'],
     'today.clear': ['На сегодня всё повторено', 'All caught up for today', 'Bugungi takrorlash tugadi'],
@@ -464,7 +483,7 @@
     'decks.otherLangs': ['Другие языки → новая колода', 'Other languages → new deck', "Boshqa tillar → yangi to'plam"],
     'decks.workingNow': ['Сейчас работаю', 'Working on it', 'Hozir shu bilan'],
     'decks.workHere': ['Работать с этой', 'Work on this one', 'Shu bilan ishlash'],
-    'decks.due': ['{n} к повторению', '{n} due', '{n} ta takrorlash'],
+    'decks.due': ['{n} на сегодня', '{n} for today', 'bugun {n} ta'],
     'decks.demoName': ['Демо-колода', 'Demo deck', "Demo to'plam"],
     'decks.quickName': ['Первые 5 слов', 'First 5 words', "Birinchi 5 so'z"],
     'picker.eyebrow': ['НАЧАЛО СЕССИИ', 'NEW SESSION', 'YANGI SESSIYA'],
@@ -973,11 +992,11 @@
     'lib.emptyH': ['Место для твоих открытий', 'A place for your discoveries', 'Kashfiyotlaring uchun joy'],
     'lib.emptyP': ['Создай первую тренировку — её слова останутся здесь.', 'Create your first session — its words will stay here.', "Birinchi mashg'ulotni yarat — uning so'zlari shu yerda qoladi."],
     'lib.emptyBtn': ['Добавить слова →', 'Add words →', "So'z qo'shish →"],
-    'deck.stats': ['{m} закреплено · {d} к повторению · {h}', '{m} mastered · {d} due · {h}', "{m} o'zlashtirildi · {d} takrorlashga · {h}"],
+    'deck.stats': ['{m} закреплено · {d} на сегодня · {h}', '{m} mastered · {d} for today · {h}', "{m} o'zlashtirildi · bugun {d} ta · {h}"],
     'deck.hard': [['{n} сложное', '{n} сложных', '{n} сложных'], ['{n} hard', '{n} hard'], ['{n} ta qiyin']],
-    'deck.practiceDue': ['Повторить · {n} →', 'Review · {n} →', 'Takrorlash · {n} →'],
+    'deck.practiceDue': ['Учить · {n} →', 'Study · {n} →', "O'rganish · {n} →"],
     'deck.practiceAll': ['Повторить всё →', 'Review all →', 'Hammasini takrorlash →'],
-    'deck.practiceTitle': ['Сначала слова, срок которых подошёл', 'Words that are due come first', "Avval muddati kelgan so'zlar"],
+    'deck.practiceTitle': ['Сначала повторение, потом новые слова — по дневной норме', 'Reviews first, then new words up to the daily limit', "Avval takrorlash, keyin kunlik me'yordagi yangi so'zlar"],
     'deck.hardBtn': ['Сложные · {n}', 'Hard · {n}', 'Qiyinlar · {n}'],
     'deck.hardTitle': ['Только слова с ошибками', 'Only words with mistakes', "Faqat xato qilingan so'zlar"],
     'deck.add': ['+ Слова', '+ Words', "+ So'zlar"],

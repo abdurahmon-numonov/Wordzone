@@ -1,6 +1,6 @@
 {
   "name": "wordex",
-  "version": "2.64.3",
+  "version": "2.66.2",
   "private": true,
   "description": "Bilingual AI flashcard loop: paste words → AI filters & translates → infinite recall loop.",
   "scripts": {

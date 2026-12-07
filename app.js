@@ -400,7 +400,8 @@
   function saveSession() {
     try {
       localStorage.setItem(SESSION_KEY, JSON.stringify({
-        cards: state.cards, dir: state.cfg.dir, source: state.cfg.source, target: state.cfg.target, round: state.round, at: Date.now()
+        cards: state.cards, dir: state.cfg.dir, source: state.cfg.source, target: state.cfg.target, round: state.round, at: Date.now(),
+        repeat: !!state.repeat, paceDeck: state.paceDeck || null
       }));
       $('resumeBox').hidden = false;
     } catch (e) {}
@@ -861,6 +862,7 @@
     if (!cards || !cards.length) { toast(tr('toast.noWords'), 'err'); return; }
 
     state.cancelled = false;
+    state.repeat = !!(resume && resume.repeat); state.paceDeck = resume && resume.paceDeck || null; state.planDone = false;
     clearTimeout(nextCardTimer);
     nextCardTimer = null;
 
@@ -901,6 +903,12 @@
     if (trainScreen && !trainScreen.classList.contains('active')) return;
 
     if (!state.roundQueue.length) {
+      // v2.66.1: a session of today's words ends after its first round with the summary, so it is clear the
+      // portion is done; «Keep looping» goes on with round 2 as before.
+      if (state.paceDeck && state.round === 1 && !state.planDone && state.answers) {
+        state.planDone = true; state.current = null;
+        showSummary(); return; // round 2 starts when the summary closes (hideSummary)
+      }
       state.round++;
       // В новом раунде забытые/сложные слова идут первыми
       var sorted = state.cards.slice().sort(function (a, b) {
@@ -1296,7 +1304,8 @@
     }
 
     if (L) {
-      L.schedule(c, knew ? (rating === 'hard' || rating === 'easy' ? rating : 'good') : 'again');
+      // Repeating today's words is extra practice: a pass must not push the word days ahead, a miss still counts.
+      if (!(state.repeat && knew)) L.schedule(c, knew ? (rating === 'hard' || rating === 'easy' ? rating : 'good') : 'again');
       recordAnswer(knew); hwTrack(knew); archiveCards(); saveSession();
     }
     state.revealed = false;
@@ -1452,6 +1461,7 @@
     state.summaryMsg = !state.answers ? ['sum.msg0'] : acc >= 90 && mastered ? ['sum.msg90', mastered] : acc >= 90 ? ['sum.msgClean'] : acc >= 65 ? ['sum.msg65'] : ['sum.msgLow'];
     msg = summaryMessage();
     $('summaryMsg').textContent = msg;
+    paceNote();
 
     /* Кинематографичный финал: confetti для уверенной сессии */
     if (!window.VMMotion && state.answers >= 5 && acc >= 60) burstConfetti(acc >= 85 ? 70 : 46);
@@ -1465,6 +1475,19 @@
     }
   }
 
+  // v2.66: after a session of a big deck, say plainly where the day stands: today's new words done, or how many are left.
+  function paceNote() {
+    var el = $('summaryPace'), d = state.paceDeck && library.decks[state.paceDeck];
+    el.hidden = true;
+    $('btnNewSet').textContent = tr(d ? 'pace.home' : 'sum.newSet');
+    if (!d || !L || !state.answers) return;
+    var plan = todayPlan(d);
+    if (state.repeat) el.textContent = tr('pace.sumRepeat');
+    else if (!plan.today && plan.studiedToday) el.textContent = tr('pace.sumDone', { n: plan.studiedToday });
+    else if (plan.today) el.textContent = trn('pace.sumLeft', plan.today);
+    else return;
+    el.hidden = false;
+  }
   function summaryMessage() {
     var m = state.summaryMsg || ['sum.msg0'];
     return m.length > 1 ? trn(m[0], m[1]) : tr(m[0]);
@@ -1478,6 +1501,7 @@
       summ.style.display = 'none';
     }
     state.startedAt = Date.now() - state.elapsed * 1000;
+    if (!state.current && state.cards && state.cards.length && !state.cancelled) nextCard(false); // after the end of today's portion
   }
 
   function startNewSet() {
@@ -1706,14 +1730,40 @@
     $('cardSub').textContent = '💡 ' + (hook && state.hintLevel === 1 ? hook : L.hint(expectedAnswer(), state.hintLevel - (hook ? 1 : 0)));
     if (isTyping()) $('typedAnswer').focus();
   }
+  // v2.61 — big decks: a deck's pace is how many new words a day it brings in and how many cards one session holds.
+  // 20 and 20 by default; 0 means no limit. Today's plan comes from L.session (reviews first, then new words).
+  function pace(d) {
+    if (d.cards.length < L.PACE_MIN) return { newPerDay: 0, batch: 0 }; // small decks: no limits
+    return { newPerDay: d.newPerDay == null ? L.NEW_PER_DAY : d.newPerDay, batch: d.batch == null ? L.BATCH : d.batch };
+  }
+  function todayPlan(d) { return L.session(d.cards, pace(d)); }
+  function todayCount(d) { return todayPlan(d).today; }
   function practiceDeck(d, mode) {
     setActiveDeck(keyOf(d), true);
-    var cards = L.pick(d.cards, mode), all = mode === 'all';
-    if (mode === 'due' && !cards.length) { cards = L.pick(d.cards, 'all'); all = true; }
-    // A capped session takes the most overdue / hardest words, or a random slice of the whole deck.
-    if (library.batch && cards.length > library.batch) cards = (all ? shuffle(cards.slice()) : cards).slice(0, library.batch);
+    var p = pace(d), cards;
+    if (mode === 'today') { // repeat the words met today: practice only, intervals don't grow (see answer())
+      cards = L.todays(d.cards);
+      if (p.batch && cards.length > p.batch) cards = cards.slice(0, p.batch);
+      if (!cards.length) { toast(tr('toast.needTr'), 'err'); return; }
+      startTraining(cards); state.repeat = true; state.paceDeck = keyOf(d); saveSession(); return;
+    }
+    if (mode === 'due' || mode === 'more') {
+      var plan = L.session(d.cards, mode === 'more' ? { newPerDay: p.newPerDay, batch: p.batch, extra: true } : p);
+      cards = plan.cards;
+      if (!cards.length && mode === 'due' && plan.limitReached) { // today's new words are taken: say so, offer more on Home
+        toast(tr('pace.doneToday', { n: plan.startedToday }), 'ok', 3200); goHome(); return;
+      }
+      if (!cards.length && mode === 'due') mode = 'all'; // nothing left to learn or review: go through the deck again
+    }
+    if (mode !== 'due' && mode !== 'more') {
+      var all = mode === 'all';
+      cards = L.pick(d.cards, mode);
+      // A session takes the most overdue / hardest words, or a random slice of the whole deck.
+      if (p.batch && cards.length > p.batch) cards = (all ? shuffle(cards.slice()) : cards).slice(0, p.batch);
+    }
     if (!cards.length) { toast(tr(mode === 'hard' ? 'toast.noHard' : 'toast.needTr'), mode === 'hard' ? 'ok' : 'err'); return; }
     startTraining(cards);
+    if (mode === 'due' || mode === 'more') state.paceDeck = keyOf(d);
   }
   function reverseDeck(d) {
     if (!canSwapPair(d.source, d.target)) { toast(tr('lang.swapOff', { l: langByCode(d.target).label }), 'err'); return; }
@@ -2239,7 +2289,7 @@
       deck: function () { return hasDeck(state.cfg.deck) ? library.decks[state.cfg.deck] : null; },
       tr: tr, fx: playArcadeFx,
       exit: function () { closeArcade(); }, // «← Все игры» inside a game's panels
-      answer: function (card, ok, grade) { if (grade) L.grade(card, ok); recordAnswer(ok); },
+      answer: function (card, ok, grade) { if (grade) L.grade(card, ok, null, true); recordAnswer(ok); },
       complete: function () { L.complete(library.streak, L.day()); persistLibrary(); renderDaily(); }
     };
     soar = window.VMSoar.mount(gameApi);
@@ -2328,7 +2378,7 @@
     var keys = sortedDeckKeys(), n = keys.length, full = !deckRoom();
     list.textContent = '';
     keys.forEach(function (k) {
-      var d = library.decks[k], due = L.pick(d.cards, 'due').length, on = k === state.cfg.deck;
+      var d = library.decks[k], due = todayCount(d), on = k === state.cfg.deck;
       var b = h('button', { className: 'side-deck' + (on ? ' active' : ''), type: 'button' }, [
         h('span', { className: 'side-deck-name', text: deckLabel(d) }),
         h('span', { className: 'side-deck-meta', text: d.source.toUpperCase() + ' → ' + d.target.toUpperCase() + ' · ' + trn('words.count', d.cards.length) })
@@ -2382,7 +2432,7 @@
     var list = $('pickerList'), keys = sortedDeckKeys();
     list.textContent = '';
     keys.forEach(function (k) {
-      var d = library.decks[k], due = L.pick(d.cards, 'due').length, on = k === state.cfg.deck;
+      var d = library.decks[k], due = todayCount(d), on = k === state.cfg.deck;
       var b = h('button', { className: 'picker-deck' + (on ? ' selected' : ''), type: 'button', role: 'option', 'data-key': k }, [
         h('span', { className: 'picker-deck-langs', text: d.source.toUpperCase() + ' → ' + d.target.toUpperCase() }),
         h('strong', { className: 'picker-deck-name', text: deckLabel(d) }),
@@ -2476,7 +2526,7 @@
     var box = $('phoneDecks'), list = $('phoneDeckList'); if (!box || !list) return;
     list.textContent = '';
     keys.forEach(function (k) {
-      var d = library.decks[k], due = L.pick(d.cards, 'due').length, on = k === state.cfg.deck;
+      var d = library.decks[k], due = todayCount(d), on = k === state.cfg.deck;
       var b = h('button', { className: 'pd-card' + (on ? ' active' : '') + (due ? ' has-due' : ''), type: 'button', 'aria-label': tr('pd.go', { n: deckLabel(d) }) + ' · ' + trn('words.count', d.cards.length) + (due ? ' · ' + tr('decks.due', { n: due }) : '') }, [
         h('span', { className: 'pd-name', text: deckLabel(d) }),
         h('span', { className: 'pd-meta', text: d.source.toUpperCase() + ' → ' + d.target.toUpperCase() + ' · ' + trn('words.count', d.cards.length) }),
@@ -2501,7 +2551,7 @@
     var fresh = !keys.length;
     card.hidden = true; hero.hidden = true; // v2.58.1: «Сегодня» lives on Home only; v2.57.3: no newcomer banner // v2.57.3: the newcomer banner is removed — Home welcomes newcomers now
     if ($('cMore') && $('cMore').dataset.touched !== '1') $('cMore').open = fresh; // "no words at hand?" is open for newcomers only, unless the learner toggled it
-    var dueOf = function (k) { return L.pick(library.decks[k].cards, 'due').length; };
+    var dueOf = function (k) { return todayCount(library.decks[k]); };
     var key = hasDeck(state.cfg.deck) && library.decks[state.cfg.deck].cards.length ? state.cfg.deck : '';
     if (!key || !dueOf(key)) { // the active deck has nothing due: the deck with the most due words, else stay
       var best = keys.slice().sort(function (a, b) { return dueOf(b) - dueOf(a); })[0];
@@ -2511,7 +2561,7 @@
     var btn = $('btnHomePractice'), add = $('btnTodayAdd');
     if (fresh || !key) { btn.hidden = true; return; }
     var d = library.decks[key], due = dueOf(key), ready = L.pick(d.cards, 'all').length;
-    $('todayTitle').textContent = due ? trn('today.due', due) : tr('today.clear');
+    $('todayTitle').textContent = due ? trn('today.words', due) : tr('today.clear');
     $('todaySub').textContent = tr(due ? 'today.dueSub' : 'today.clearSub', { n: deckLabel(d) });
     btn.hidden = !ready;
     btn.textContent = tr(due ? 'today.go' : 'deck.practiceAll');
@@ -2525,13 +2575,32 @@
   function goHome() { navigateLearning(hasWords() ? 'screen-review' : 'screen-start'); }
   function renderReview() {
     renderToday(); // picks the deck to review (todayKey)
-    var d = todayKey && library.decks[todayKey], due = d ? L.pick(d.cards, 'due').length : 0, ready = d ? L.pick(d.cards, 'all').length : 0;
-    $('reviewTitle').textContent = due ? trn('today.due', due) : tr('today.clear');
-    $('reviewSub').textContent = d ? tr(due ? 'today.dueSub' : 'today.clearSub', { n: deckLabel(d) }) : '';
-    var b = $('btnReviewCards');
+    var d = todayKey && library.decks[todayKey], plan = d ? todayPlan(d) : null, due = plan ? plan.today : 0, ready = d ? L.pick(d.cards, 'all').length : 0;
+    var studied = !due && plan ? plan.studiedToday : 0, more = !due && plan && plan.limitReached, b = $('btnReviewCards'), b2 = $('btnReviewMore');
+    // today's words (reviews + new) → start. Done for today → repeat today's words, or take more new ones. Else all caught up.
+    var done = !due && (more || studied > 0);
+    reviewMode = due ? 'due' : studied ? 'today' : more ? 'more' : 'all';
+    $('reviewTitle').textContent = due ? trn('today.words', due) : done ? tr('pace.doneTitle') : tr('today.clear');
+    $('reviewSub').textContent = !d ? '' : due ? planText(d, plan)
+      : done ? (studied ? trn('pace.doneLearned', studied) + ' ' : '') + (more ? tr('pace.doneSub', { u: plan.unseen }) : tr('pace.doneSubAll'))
+      : tr('today.clearSub', { n: deckLabel(d) });
     b.hidden = !ready;
-    b.textContent = tr(due ? 'today.go' : 'deck.practiceAll');
+    b.textContent = due ? (pace(d).batch && due > pace(d).batch ? tr('pace.goPart', { n: pace(d).batch }) : tr(plan.reviews ? 'today.go' : 'pace.go'))
+      : studied ? tr('pace.repeat', { n: Math.min(studied, pace(d).batch || studied) })
+      : more ? tr('pace.more', { n: Math.min(pace(d).batch || plan.unseen, plan.unseen) }) : tr('deck.practiceAll');
+    // the second step: more new words (when the limit stopped them), else the whole deck once more
+    b2.hidden = !(done && ready && studied);
+    b2.textContent = more ? tr('pace.more', { n: Math.min(pace(d).batch || plan.unseen, plan.unseen) }) : tr('deck.practiceAll');
+    b2.dataset.mode = more ? 'more' : 'all';
     $('reviewToday').classList.toggle('is-clear', !due);
+  }
+  var reviewMode = 'due';
+  // "Deck «SAT»: 12 to review · 20 new" — only the parts that are there
+  function planText(d, plan) {
+    var parts = [];
+    if (plan.reviews) parts.push(tr('pace.reviews', { n: plan.reviews }));
+    if (plan.fresh) parts.push(tr('pace.fresh', { n: plan.fresh }));
+    return tr('pace.deck', { n: deckLabel(d) }) + ' ' + parts.join(' · ');
   }
   function startOwnWords() {
     navigateLearning('screen-setup');
@@ -2564,7 +2633,8 @@
       });
     });
     $('navReady').onclick = function () { navigateLearning('screen-decks'); $('readyH1').focus({ preventScroll: true }); }; // v2.57.2: ready decks are always one click away
-    $('btnReviewCards').onclick = function () { var d = todayKey && library.decks[todayKey]; if (d) practiceDeck(d, L.pick(d.cards, 'due').length ? 'due' : 'all'); };
+    $('btnReviewCards').onclick = function () { var d = todayKey && library.decks[todayKey]; if (d) practiceDeck(d, reviewMode); };
+    $('btnReviewMore').onclick = function () { var d = todayKey && library.decks[todayKey]; if (d) practiceDeck(d, this.dataset.mode || 'more'); };
     $('btnReviewTest').onclick = function () { $('navTest').click(); };
     $('btnReviewGames').onclick = function () { $('navGames').click(); };
     $('btnReviewAdd').onclick = function () { navigateLearning('screen-setup'); $('input').focus({ preventScroll: true }); };
@@ -3213,7 +3283,7 @@
   }
   function deckMatches(d, lang, status) {
     if (lang && d.source !== lang && d.target !== lang) return false;
-    if (status === 'due') return L.pick(d.cards, 'due').length > 0;
+    if (status === 'due') return todayCount(d) > 0;
     if (status === 'hard') return L.pick(d.cards, 'hard').length > 0;
     if (status === 'mastered') return d.cards.length > 0 && d.cards.filter(function (c) { return c.streak >= 2; }).length / d.cards.length >= 0.7;
     return true;
@@ -3297,7 +3367,7 @@
     keys.forEach(function (key) {
       var d = library.decks[key];
       var mastered = d.cards.filter(function (c) { return c.streak >= 2; }).length;
-      var due = L.pick(d.cards, 'due').length, hard = L.pick(d.cards, 'hard').length;
+      var due = todayCount(d), hard = L.pick(d.cards, 'hard').length;
       var panel = document.createElement('article'); panel.className = 'deck-item';
       var cover = h('div', { className: 'deck-cover cover-' + ((d.source.charCodeAt(0) + d.target.charCodeAt(1)) % 4) }, [
         h('span', { className: 'cover-langs', text: d.source.toUpperCase() + ' → ' + d.target.toUpperCase() }),
@@ -3310,6 +3380,7 @@
         '<div class="actions"><button class="btn primary" type="button" data-act="practice" title="' + tr('deck.practiceTitle') + '">' + (due ? tr('deck.practiceDue', { n: due }) : tr('deck.practiceAll')) + '</button>' + (hard ? '<button class="btn" type="button" data-act="hard" title="' + tr('deck.hardTitle') + '">' + tr('deck.hardBtn', { n: hard }) + '</button>' : '') + '<button class="btn" type="button" data-act="add">' + tr('deck.add') + '</button></div>' +
         '';
       panel.insertBefore(cover, panel.firstChild);
+      if (d.cards.length >= L.PACE_MIN) panel.querySelector('.actions').after(paceRow(d));
       cover.querySelector('.cover-play').onclick = function () {
         if (!d.cards.length) { toast(tr('toast.addWords'), 'err'); return; }
         practiceDeck(d, 'due');
@@ -3342,6 +3413,17 @@
     });
     if (!$('vaultPanel').hidden) renderVault();
     if (window.VMMotion) window.VMMotion.library();
+  }
+  // v2.61: a big deck's pace — new words a day and cards per session — right on its card.
+  function paceRow(d) {
+    var p = pace(d), row = h('div', { className: 'deck-pace' });
+    [['newPerDay', 'pace.perDay', [10, 20, 30, 50, 0]], ['batch', 'pace.perSession', [10, 20, 30, 0]]].forEach(function (f) {
+      var sel = h('select', { className: 'mini-select' });
+      f[2].forEach(function (v) { var o = h('option', { value: String(v), text: v ? String(v) : tr('daily.batchAll') }); if (v === p[f[0]]) o.selected = true; sel.appendChild(o); });
+      sel.onchange = function () { d[f[0]] = Number(sel.value); persistLibrary(); renderLibrary(); renderReview(); renderSideDecks(); };
+      row.appendChild(h('label', {}, [h('span', { text: tr(f[1]) }), sel]));
+    });
+    return row;
   }
   // Deleting a deck (from the library card or the sidebar): confirm in the page, undo from the toast.
   function confirmDeleteDeck(key) {
@@ -3779,7 +3861,7 @@
       activeKey: function () { return hasDeck(state.cfg.deck) ? state.cfg.deck : ''; },
       langLabel: function (code) { return langByCode(code).label; }, deckLabel: deckLabel,
       tr: tr, trn: trn, toast: toast,
-      answer: function (card, ok, grade) { if (grade) L.grade(card, ok); recordAnswer(ok); },
+      answer: function (card, ok, grade) { if (grade) L.grade(card, ok, null, true); recordAnswer(ok); },
       sound: function (ok) { if (ok) playSuccessSound(); else playForgotSound(); }, fx: playArcadeFx,
       complete: function () { L.complete(library.streak, L.day()); persistLibrary(); renderDaily(); },
       moreSentences: function (d) { return function (c) { var ctx = d.source === 'en' && CONTEXT[c.original.toLowerCase()]; return ctx ? [ctx[1]] : []; }; },

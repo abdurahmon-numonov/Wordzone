@@ -68,6 +68,8 @@
     var q = QUALITY[rating];
     if (!q) throw new Error('Unknown rating: ' + rating);
     var t = now == null ? Date.now() : now;
+    // The day a word was first studied, for the daily new-word limit (v2.61).
+    if (!card.intro && isNew(card)) card.intro = day(new Date(t));
     if (card.interval == null && card.box) { card.interval = LEGACY[Math.min(5, card.box)]; card.reps = card.box; }
     var prev = card.interval || 0;
     var ef = Math.max(1.3, (card.ease || 2.5) + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
@@ -87,7 +89,10 @@
     card.box = !days ? 0 : days < 3 ? 1 : days < 7 ? 2 : days < 21 ? 3 : days < 60 ? 4 : 5;
     return card;
   }
-  function grade(card, ok, now) {
+  // A word answered right in the lexical test on first sight was already known: it is marked `knew` and does not
+  // use up one of today's new words. guess: a game, where a right pick may be luck, so it never marks a word known.
+  function grade(card, ok, now, guess) {
+    if (ok && !guess && !card.intro && isNew(card)) card.knew = true;
     card.streak = ok ? (card.streak || 0) + 1 : 0;
     card.fails = (card.fails || 0) + (ok ? 0 : 1);
     return schedule(card, ok ? 'good' : 'again', now);
@@ -147,6 +152,35 @@
     if (mode === 'due') return ready.filter(function (c) { return !c.due || c.due <= t; }).sort(function (a, b) { return (a.due || 0) - (b.due || 0); });
     if (mode === 'weak') return weakest(ready);
     return ready;
+  }
+
+  // ---- today's session for one deck (v2.61) ----
+  // Big decks no longer pour every unseen word into one session. Today's plan = the reviews that are due (oldest
+  // first) + new words up to the deck's daily limit (in deck order, so a frequency list starts with its top words),
+  // and one session takes at most `batch` of them, reviews first. 0 means no limit.
+  // Decks smaller than PACE_MIN have no limits at all: everything fits in one sitting anyway.
+  var NEW_PER_DAY = 20, BATCH = 20, PACE_MIN = 25;
+  function session(cards, opts, now) {
+    opts = opts || {};
+    var t = now || Date.now(), today = day(new Date(t));
+    var ready = (cards || []).filter(isTranslated), small = (cards || []).length < PACE_MIN;
+    var perDay = small ? 0 : opts.newPerDay == null ? NEW_PER_DAY : opts.newPerDay, batch = small ? 0 : opts.batch == null ? BATCH : opts.batch;
+    var reviews = ready.filter(function (c) { return !isNew(c) && (!c.due || c.due <= t); }).sort(function (a, b) { return (a.due || 0) - (b.due || 0); });
+    var unseen = ready.filter(isNew);
+    var todays = ready.filter(function (c) { return c.intro === today; });
+    var startedToday = todays.filter(function (c) { return !c.knew; }).length;
+    var left = perDay ? Math.max(0, perDay - startedToday) : unseen.length;
+    var fresh = opts.extra ? unseen.slice(0, batch || unseen.length) : unseen.slice(0, left); // extra: "more new words today"
+    var plan = opts.extra ? fresh : reviews.concat(fresh);
+    return { cards: batch ? plan.slice(0, batch) : plan, reviews: reviews.length, fresh: fresh.length, today: plan.length,
+      unseen: unseen.length, startedToday: startedToday, studiedToday: todays.length, newLeft: Math.min(left, unseen.length), limitReached: !!perDay && left === 0 && unseen.length > 0 };
+  }
+
+  // The words first met today, for "repeat today's words": the shakiest first (most lapses, then fewest passes).
+  function todays(cards, now) {
+    var today = day(new Date(now || Date.now()));
+    return (cards || []).filter(function (c) { return isTranslated(c) && c.intro === today; })
+      .sort(function (a, b) { return (b.lapses || 0) - (a.lapses || 0) || (a.reps || 0) - (b.reps || 0); });
   }
 
   // ---- progress statistics (pure; the progress screen only draws them) ----
@@ -466,5 +500,5 @@
     return { decks: keys.length, words: keys.reduce(function (n, k) { return n + library.decks[k].cards.length; }, 0) };
   }
   return { forecast: forecast, maturity: maturity, weakest: weakest, accuracy: accuracy, longestStreak: longestStreak, trimHistory: trimHistory,
-    backupFile: backupFile, restoreBackup: restoreBackup, librarySize: librarySize, day: day, gap: gap, reconcile: reconcile, complete: complete, validate: validate, grade: grade, schedule: schedule, quiz: quiz, swapPairs: swapPairs, reverseCards: reverseCards, hint: hint, pick: pick, pairs: pairs, activity: activity, status: status, mergeLibrary: mergeLibrary, DECK_KEY: DECK_KEY, deckId: deckId, deckKey: deckKey, cleanName: cleanName, keyFor: keyFor, NAME_MAX: NAME_MAX, MAX_DECKS: MAX_DECKS, deckCount: deckCount, canAddDeck: canAddDeck, cleanCourse: cleanCourse, mergeCourse: mergeCourse, cleanMeanings: cleanMeanings, cleanTarget: cleanTarget, planTarget: planTarget, learnedCount: learnedCount, knownSeries: knownSeries, TARGET_MAX_WORDS: TARGET_MAX_WORDS };
+    backupFile: backupFile, restoreBackup: restoreBackup, librarySize: librarySize, day: day, gap: gap, reconcile: reconcile, complete: complete, validate: validate, grade: grade, schedule: schedule, quiz: quiz, swapPairs: swapPairs, reverseCards: reverseCards, hint: hint, pick: pick, session: session, todays: todays, NEW_PER_DAY: NEW_PER_DAY, BATCH: BATCH, PACE_MIN: PACE_MIN, pairs: pairs, activity: activity, status: status, mergeLibrary: mergeLibrary, DECK_KEY: DECK_KEY, deckId: deckId, deckKey: deckKey, cleanName: cleanName, keyFor: keyFor, NAME_MAX: NAME_MAX, MAX_DECKS: MAX_DECKS, deckCount: deckCount, canAddDeck: canAddDeck, cleanCourse: cleanCourse, mergeCourse: mergeCourse, cleanMeanings: cleanMeanings, cleanTarget: cleanTarget, planTarget: planTarget, learnedCount: learnedCount, knownSeries: knownSeries, TARGET_MAX_WORDS: TARGET_MAX_WORDS };
 });

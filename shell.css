@@ -1425,3 +1425,6 @@ html[data-land="review"] #screen-start { display:none; } /* learners never see t
 .deck-pace { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:12px; font-size:13.5px; color:var(--muted); }
 .deck-pace label { display:inline-flex; align-items:center; gap:8px; min-height:44px; }
 .deck-pace .mini-select { min-height:36px; padding:4px 8px; border-radius:10px; border-color:var(--stroke); color:var(--text); font:600 14px var(--font-ui); }
+/* v2.66: where the day stands, under the session summary */
+.sum-pace { margin:10px auto 0; max-width:42ch; padding:10px 14px; border-radius:12px; background:var(--bg); border:1px solid var(--stroke-soft); font-size:13.5px; line-height:1.5; color:var(--text); }
+.sum-pace[hidden] { display:none; }

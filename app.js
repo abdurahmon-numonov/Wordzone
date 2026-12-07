@@ -400,7 +400,8 @@
   function saveSession() {
     try {
       localStorage.setItem(SESSION_KEY, JSON.stringify({
-        cards: state.cards, dir: state.cfg.dir, source: state.cfg.source, target: state.cfg.target, round: state.round, at: Date.now()
+        cards: state.cards, dir: state.cfg.dir, source: state.cfg.source, target: state.cfg.target, round: state.round, at: Date.now(),
+        repeat: !!state.repeat, paceDeck: state.paceDeck || null
       }));
       $('resumeBox').hidden = false;
     } catch (e) {}
@@ -861,6 +862,7 @@
     if (!cards || !cards.length) { toast(tr('toast.noWords'), 'err'); return; }
 
     state.cancelled = false;
+    state.repeat = !!(resume && resume.repeat); state.paceDeck = resume && resume.paceDeck || null;
     clearTimeout(nextCardTimer);
     nextCardTimer = null;
 
@@ -1296,7 +1298,8 @@
     }
 
     if (L) {
-      L.schedule(c, knew ? (rating === 'hard' || rating === 'easy' ? rating : 'good') : 'again');
+      // Repeating today's words is extra practice: a pass must not push the word days ahead, a miss still counts.
+      if (!(state.repeat && knew)) L.schedule(c, knew ? (rating === 'hard' || rating === 'easy' ? rating : 'good') : 'again');
       recordAnswer(knew); hwTrack(knew); archiveCards(); saveSession();
     }
     state.revealed = false;
@@ -1452,6 +1455,7 @@
     state.summaryMsg = !state.answers ? ['sum.msg0'] : acc >= 90 && mastered ? ['sum.msg90', mastered] : acc >= 90 ? ['sum.msgClean'] : acc >= 65 ? ['sum.msg65'] : ['sum.msgLow'];
     msg = summaryMessage();
     $('summaryMsg').textContent = msg;
+    paceNote();
 
     /* Кинематографичный финал: confetti для уверенной сессии */
     if (!window.VMMotion && state.answers >= 5 && acc >= 60) burstConfetti(acc >= 85 ? 70 : 46);
@@ -1465,6 +1469,18 @@
     }
   }
 
+  // v2.66: after a session of a big deck, say plainly where the day stands: today's new words done, or how many are left.
+  function paceNote() {
+    var el = $('summaryPace'), d = state.paceDeck && library.decks[state.paceDeck];
+    el.hidden = true;
+    if (!d || !L || !state.answers) return;
+    var plan = todayPlan(d);
+    if (state.repeat) el.textContent = tr('pace.sumRepeat');
+    else if (!plan.today && plan.studiedToday) el.textContent = tr('pace.sumDone', { n: plan.studiedToday });
+    else if (plan.today) el.textContent = trn('pace.sumLeft', plan.today);
+    else return;
+    el.hidden = false;
+  }
   function summaryMessage() {
     var m = state.summaryMsg || ['sum.msg0'];
     return m.length > 1 ? trn(m[0], m[1]) : tr(m[0]);
@@ -1717,6 +1733,12 @@
   function practiceDeck(d, mode) {
     setActiveDeck(keyOf(d), true);
     var p = pace(d), cards;
+    if (mode === 'today') { // repeat the words met today: practice only, intervals don't grow (see answer())
+      cards = L.todays(d.cards);
+      if (p.batch && cards.length > p.batch) cards = cards.slice(0, p.batch);
+      if (!cards.length) { toast(tr('toast.needTr'), 'err'); return; }
+      startTraining(cards); state.repeat = true; state.paceDeck = keyOf(d); saveSession(); return;
+    }
     if (mode === 'due' || mode === 'more') {
       var plan = L.session(d.cards, mode === 'more' ? { newPerDay: p.newPerDay, batch: p.batch, extra: true } : p);
       cards = plan.cards;
@@ -1733,6 +1755,7 @@
     }
     if (!cards.length) { toast(tr(mode === 'hard' ? 'toast.noHard' : 'toast.needTr'), mode === 'hard' ? 'ok' : 'err'); return; }
     startTraining(cards);
+    if (mode === 'due' || mode === 'more') state.paceDeck = keyOf(d);
   }
   function reverseDeck(d) {
     if (!canSwapPair(d.source, d.target)) { toast(tr('lang.swapOff', { l: langByCode(d.target).label }), 'err'); return; }
@@ -2545,14 +2568,22 @@
   function renderReview() {
     renderToday(); // picks the deck to review (todayKey)
     var d = todayKey && library.decks[todayKey], plan = d ? todayPlan(d) : null, due = plan ? plan.today : 0, ready = d ? L.pick(d.cards, 'all').length : 0;
-    var more = !due && plan && plan.limitReached, b = $('btnReviewCards');
-    // today's words (reviews + new) → start; today's new words taken → offer more; else all caught up
-    reviewMode = due ? 'due' : more ? 'more' : 'all';
-    $('reviewTitle').textContent = due ? trn('today.words', due) : more ? tr('pace.doneTitle') : tr('today.clear');
-    $('reviewSub').textContent = !d ? '' : due ? planText(d, plan) : more ? tr('pace.doneSub', { n: plan.startedToday, u: plan.unseen }) : tr('today.clearSub', { n: deckLabel(d) });
+    var studied = !due && plan ? plan.studiedToday : 0, more = !due && plan && plan.limitReached, b = $('btnReviewCards'), b2 = $('btnReviewMore');
+    // today's words (reviews + new) → start. Done for today → repeat today's words, or take more new ones. Else all caught up.
+    var done = !due && (more || studied > 0);
+    reviewMode = due ? 'due' : studied ? 'today' : more ? 'more' : 'all';
+    $('reviewTitle').textContent = due ? trn('today.words', due) : done ? tr('pace.doneTitle') : tr('today.clear');
+    $('reviewSub').textContent = !d ? '' : due ? planText(d, plan)
+      : done ? (studied ? trn('pace.doneLearned', studied) + ' ' : '') + (more ? tr('pace.doneSub', { u: plan.unseen }) : tr('pace.doneSubAll'))
+      : tr('today.clearSub', { n: deckLabel(d) });
     b.hidden = !ready;
     b.textContent = due ? (pace(d).batch && due > pace(d).batch ? tr('pace.goPart', { n: pace(d).batch }) : tr(plan.reviews ? 'today.go' : 'pace.go'))
+      : studied ? tr('pace.repeat', { n: Math.min(studied, pace(d).batch || studied) })
       : more ? tr('pace.more', { n: Math.min(pace(d).batch || plan.unseen, plan.unseen) }) : tr('deck.practiceAll');
+    // the second step: more new words (when the limit stopped them), else the whole deck once more
+    b2.hidden = !(done && ready && studied);
+    b2.textContent = more ? tr('pace.more', { n: Math.min(pace(d).batch || plan.unseen, plan.unseen) }) : tr('deck.practiceAll');
+    b2.dataset.mode = more ? 'more' : 'all';
     $('reviewToday').classList.toggle('is-clear', !due);
   }
   var reviewMode = 'due';
@@ -2595,6 +2626,7 @@
     });
     $('navReady').onclick = function () { navigateLearning('screen-decks'); $('readyH1').focus({ preventScroll: true }); }; // v2.57.2: ready decks are always one click away
     $('btnReviewCards').onclick = function () { var d = todayKey && library.decks[todayKey]; if (d) practiceDeck(d, reviewMode); };
+    $('btnReviewMore').onclick = function () { var d = todayKey && library.decks[todayKey]; if (d) practiceDeck(d, this.dataset.mode || 'more'); };
     $('btnReviewTest').onclick = function () { $('navTest').click(); };
     $('btnReviewGames').onclick = function () { $('navGames').click(); };
     $('btnReviewAdd').onclick = function () { navigateLearning('screen-setup'); $('input').focus({ preventScroll: true }); };

@@ -321,9 +321,12 @@ const one = mk(3); L.grade(one[0], false, now); assert.equal(one[0].intro, L.day
 assert.equal(L.session(one, { newPerDay: 1 }, now + 11 * 60000).reviews, 1);
 // a word recalled on first sight was already known: it does not use up today's new words
 const kn = mk(100); kn.slice(0, 15).forEach(c => L.grade(c, true, now)); L.schedule(kn[15], 'easy', now);
-assert.equal(kn[0].intro, 'known'); s = L.session(kn, {}, now); assert.equal(s.startedToday, 0); assert.equal(s.fresh, 20); assert.equal(s.cards[0].original, 'w16');
+assert(kn[0].knew); assert.equal(kn[0].intro, L.day(new Date(now))); s = L.session(kn, {}, now); assert.equal(s.startedToday, 0); assert.equal(s.fresh, 20); assert.equal(s.cards[0].original, 'w16');
 // ...but a lucky pick in a game is not proof
 const g = mk(100); L.grade(g[0], true, now, true); assert.equal(g[0].intro, L.day(new Date(now))); assert.equal(L.session(g, {}, now).startedToday, 1);
+// today's words for a repeat: everything met today, known ones included, the shakiest first
+assert.equal(L.session(kn, {}, now).studiedToday, 16); const td = L.todays(deck, now); assert.equal(td.length, 20);
+L.grade(deck[5], false, now); assert.equal(L.todays(deck, now)[0].original, 'w5'); assert.equal(L.todays(deck, now + DAY).length, 0);
 // small decks (under 25 words) have no limits at all
 assert.equal(L.session(mk(24), {}, now).cards.length, 24); assert.equal(L.session(mk(25), {}, now).cards.length, 20);
 // untranslated words are skipped

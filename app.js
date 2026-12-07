@@ -762,8 +762,7 @@
     }
     // v2.68: only English, Russian and Uzbek are translated automatically. An old deck in another language
     // (German, French, Korean…) keeps its words without a translation: the learner writes it in the deck editor.
-    if (!autoTranslates(state.cfg.source, state.cfg.target)) {
-      toast(tr('lang.noAutoTr'), 'err', 7000);
+    if (!autoTranslates(state.cfg.source, state.cfg.target)) { // the caller says why the words have no translation
       return readyCards.concat(needTranslation.map(function (it) { return { original: it.original, translation: '—', hint: '' }; }));
     }
 
@@ -1004,7 +1003,7 @@
       var warn = h('span', { className: 'context-noai' }, [h('span', { text: tr('card.noAI') })]);
       var again = h('button', { className: 'context-noai-btn', type: 'button', text: tr('card.noAIBtn') });
       again.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); again.disabled = true; retranslateDeck(state.cfg.deck, [c.original]).then(function () { again.disabled = false; }); });
-      warn.appendChild(again);
+      if (autoTranslates(state.cfg.source, state.cfg.target)) warn.appendChild(again); // other languages: no AI to ask (v2.68)
       box.appendChild(warn);
     }
     if (Array.isArray(c.meanings) && c.meanings.length > 1) {
@@ -1646,13 +1645,14 @@
       if (L) clearDraft();
       if (L && !ready.length) {
         show('screen-setup');
-        toast(tr(navigator.onLine === false ? 'toast.allOffline' : 'toast.allFailed'), 'err', 8000);
+        var other = !autoTranslates(state.cfg.source, state.cfg.target); // v2.68: not a failure — these languages are never translated
+        toast(tr(other ? 'lang.noAutoTr' : navigator.onLine === false ? 'toast.allOffline' : 'toast.allFailed'), 'err', 8000);
         return;
       }
       setLoad(100, tr('load.done'), tr('load.cards', { n: ready.length }));
       await new Promise(function (r) { setTimeout(r, 350); });
       startTraining(L ? ready : cards);
-      if (L && missing.length) toast(trn('toast.someMissing', missing.length), 'err', 6000);
+      if (L && missing.length) toast(autoTranslates(state.cfg.source, state.cfg.target) ? trn('toast.someMissing', missing.length) : tr('lang.noAutoTr'), 'err', 6000);
       if (L) autoGrammar();
     } catch (e) {
       show('screen-setup');
@@ -2064,7 +2064,7 @@
     var pick = function (name) { var c = document.querySelector('input[name="' + name + '"]:checked'); return c ? c.value : null; };
     return { theme: display.theme, size: pick('dispSize'), contrast: $('dispContrast').checked, spacing: $('dispSpacing').checked };
   }
-  // Which of the 9 learning languages this device can actually pronounce.
+  // Which of the learning languages this device can actually pronounce.
   function renderVoiceCheck() {
     var list = $('voiceList');
     if (!list) return;
@@ -3512,7 +3512,7 @@
     healed = true;
     setTimeout(async function () {
       var budget = 40, fixed = 0;
-      var keys = Object.keys(library.decks).filter(function (k) { return library.decks[k].cards.some(function (c) { return c.noAI && c.translation && c.translation !== '—'; }); });
+      var keys = Object.keys(library.decks).filter(function (k) { var d = library.decks[k]; return autoTranslates(d.source, d.target) && d.cards.some(function (c) { return c.noAI && c.translation && c.translation !== '—'; }); });
       for (var i = 0; i < keys.length && budget > 0; i++) {
         if ($('screen-loading').classList.contains('active') || retranslating || navigator.onLine === false) return;
         var n = library.decks[keys[i]].cards.filter(function (c) { return c.noAI; }).length;
@@ -3523,14 +3523,15 @@
     }, 4000);
   }
   function retranslateItem(key, before) {
-    var d = library.decks[key], n = d ? d.cards.filter(needsAI).length : 0;
-    if (!n) return [];
+    var d = library.decks[key], n = d && autoTranslates(d.source, d.target) ? d.cards.filter(needsAI).length : 0;
+    if (!n) return []; // nothing to redo, or a deck in another language: the AI never translates it (v2.68)
     return [{ label: tr('deck.retranslate', { n: n }), icon: '✦', run: function () { if (before) before(); retranslateDeck(key); } }];
   }
   var retranslating = false;
   async function retranslateDeck(key, only, silent) {
     var d = library.decks[key];
     if (!d || retranslating) return 0;
+    if (!autoTranslates(d.source, d.target)) { if (!silent) toast(tr('lang.noAutoTrDeck'), 'err', 6000); return 0; }
     if (!(await aiReady())) { if (!silent) toast(tr('aiErr.no-key'), 'err', 6000); return 0; }
     // "only": one card from the training screen, which may not be in the library yet.
     var todo = only ? only.map(function (w) { return { original: w }; }) : d.cards.filter(needsAI);

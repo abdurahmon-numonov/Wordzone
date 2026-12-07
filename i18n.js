@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.68.0'; // the one place the shown version lives (footer)
+  var VERSION = '2.68.1'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -852,6 +852,7 @@
     'lang.archived': ['архив', 'archived', 'arxiv'],
     'lang.archivedTitle': ['Этот язык больше не предлагается для новых колод. Колоду можно повторять, пополнять, экспортировать и делиться ею.', 'This language is no longer offered for new decks. You can still review, extend, export and share this deck.', "Bu til yangi kolodalar uchun taklif qilinmaydi. Kolodani takrorlash, to'ldirish, eksport qilish va ulashish mumkin."],
     'lang.noAutoTr': ['ИИ переводит только английский, узбекский и русский. Слова добавлены без перевода — впиши его в колоде.', 'Automatic translation works for English, Uzbek and Russian only. The words were added without a translation — type it in the deck.', "Avtomatik tarjima faqat ingliz, o'zbek va rus tillari uchun. So'zlar tarjimasiz qo'shildi — tarjimani to'plamda yozing."],
+    'lang.noAutoTrDeck': ['ИИ переводит только английский, узбекский и русский. Впиши перевод этой колоды сам: «Изменить» в меню колоды.', 'Automatic translation works for English, Uzbek and Russian only. Type this deck’s translations yourself: «Edit» in the deck menu.', "Avtomatik tarjima faqat ingliz, o'zbek va rus tillari uchun. Bu to'plam tarjimasini o'zingiz yozing: to'plam menyusida «Tahrirlash»."],
     'lang.archivedNew': ['Новые колоды — только английский, узбекский и русский. Выбери язык из списка «Я изучаю».', 'New decks use English, Uzbek or Russian only. Pick one under "I\'m learning".', "Yangi to'plamlar faqat ingliz, o'zbek va rus tillarida. «O'rganayapman» ro'yxatidan tanlang."],
     'lang.archivedNote': ['Некоторые твои колоды на языках, которые больше не предлагаются. Они никуда не делись: их можно повторять, пополнять и экспортировать.', 'Some of your decks use languages that are no longer offered. Nothing is lost: you can still review, extend and export them.', "Ba'zi kolodalaringiz endi taklif qilinmaydigan tillarda. Hech narsa yo'qolmadi: ularni takrorlash, to'ldirish va eksport qilish mumkin."],
     'lang.archivedOk': ['Понятно', 'Got it', 'Tushunarli'],

@@ -319,10 +319,11 @@ s = L.session(deck, { extra: true }, now); assert.equal(s.cards.length, 20); ass
 // a forgotten word comes back as a review, it is not a new word again
 const one = mk(3); L.grade(one[0], false, now); assert.equal(one[0].intro, L.day(new Date(now)));
 assert.equal(L.session(one, { newPerDay: 1 }, now + 11 * 60000).reviews, 1);
-// a word recalled on first sight was already known: it does not use up today's new words
-const kn = mk(100); kn.slice(0, 15).forEach(c => L.grade(c, true, now)); L.schedule(kn[15], 'easy', now);
+// a word answered right in the lexical test on first sight was already known: it does not use up today's new words
+const kn = mk(100); kn.slice(0, 16).forEach(c => L.grade(c, true, now));
 assert(kn[0].knew); assert.equal(kn[0].intro, L.day(new Date(now))); s = L.session(kn, {}, now); assert.equal(s.startedToday, 0); assert.equal(s.fresh, 20); assert.equal(s.cards[0].original, 'w16');
-// ...but a lucky pick in a game is not proof
+// ...but a lucky pick in a game is not proof, and «Remember» in training still counts as a new word
+const tr1 = mk(100); L.schedule(tr1[0], 'good', now); L.schedule(tr1[1], 'easy', now); assert(!tr1[0].knew && !tr1[1].knew); assert.equal(L.session(tr1, {}, now).startedToday, 2);
 const g = mk(100); L.grade(g[0], true, now, true); assert.equal(g[0].intro, L.day(new Date(now))); assert.equal(L.session(g, {}, now).startedToday, 1);
 // today's words for a repeat: everything met today, known ones included, the shakiest first
 assert.equal(L.session(kn, {}, now).studiedToday, 16); const td = L.todays(deck, now); assert.equal(td.length, 20);

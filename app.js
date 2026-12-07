@@ -862,7 +862,7 @@
     if (!cards || !cards.length) { toast(tr('toast.noWords'), 'err'); return; }
 
     state.cancelled = false;
-    state.repeat = !!(resume && resume.repeat); state.paceDeck = resume && resume.paceDeck || null;
+    state.repeat = !!(resume && resume.repeat); state.paceDeck = resume && resume.paceDeck || null; state.planDone = false;
     clearTimeout(nextCardTimer);
     nextCardTimer = null;
 
@@ -903,6 +903,12 @@
     if (trainScreen && !trainScreen.classList.contains('active')) return;
 
     if (!state.roundQueue.length) {
+      // v2.66.1: a session of today's words ends after its first round with the summary, so it is clear the
+      // portion is done; «Keep looping» goes on with round 2 as before.
+      if (state.paceDeck && state.round === 1 && !state.planDone && state.answers) {
+        state.planDone = true; state.current = null;
+        showSummary(); return; // round 2 starts when the summary closes (hideSummary)
+      }
       state.round++;
       // В новом раунде забытые/сложные слова идут первыми
       var sorted = state.cards.slice().sort(function (a, b) {
@@ -1473,6 +1479,7 @@
   function paceNote() {
     var el = $('summaryPace'), d = state.paceDeck && library.decks[state.paceDeck];
     el.hidden = true;
+    $('btnNewSet').textContent = tr(d ? 'pace.home' : 'sum.newSet');
     if (!d || !L || !state.answers) return;
     var plan = todayPlan(d);
     if (state.repeat) el.textContent = tr('pace.sumRepeat');
@@ -1494,6 +1501,7 @@
       summ.style.display = 'none';
     }
     state.startedAt = Date.now() - state.elapsed * 1000;
+    if (!state.current && state.cards && state.cards.length && !state.cancelled) nextCard(false); // after the end of today's portion
   }
 
   function startNewSet() {

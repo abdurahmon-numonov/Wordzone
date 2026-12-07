@@ -64,14 +64,12 @@
   var LEGACY = [0, 0, 1, 3, 7, 21];
   // SM-2 (Wozniak) with Anki-style hard/easy multipliers. Changes only the
   // scheduling fields: ease, interval (days), reps, lapses, due, box.
-  // guess: the answer may have been a lucky pick (games), so it never marks a new word as already known.
-  function schedule(card, rating, now, guess) {
+  function schedule(card, rating, now) {
     var q = QUALITY[rating];
     if (!q) throw new Error('Unknown rating: ' + rating);
     var t = now == null ? Date.now() : now;
-    // The day a word was first studied, for the daily new-word limit (v2.61). A word recalled on first sight was
-    // already known: it is marked `knew` and does not use up one of today's new words.
-    if (!card.intro && isNew(card)) { card.intro = day(new Date(t)); if (q >= 4 && !guess) card.knew = true; }
+    // The day a word was first studied, for the daily new-word limit (v2.61).
+    if (!card.intro && isNew(card)) card.intro = day(new Date(t));
     if (card.interval == null && card.box) { card.interval = LEGACY[Math.min(5, card.box)]; card.reps = card.box; }
     var prev = card.interval || 0;
     var ef = Math.max(1.3, (card.ease || 2.5) + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
@@ -91,10 +89,13 @@
     card.box = !days ? 0 : days < 3 ? 1 : days < 7 ? 2 : days < 21 ? 3 : days < 60 ? 4 : 5;
     return card;
   }
+  // A word answered right in the lexical test on first sight was already known: it is marked `knew` and does not
+  // use up one of today's new words. guess: a game, where a right pick may be luck, so it never marks a word known.
   function grade(card, ok, now, guess) {
+    if (ok && !guess && !card.intro && isNew(card)) card.knew = true;
     card.streak = ok ? (card.streak || 0) + 1 : 0;
     card.fails = (card.fails || 0) + (ok ? 0 : 1);
-    return schedule(card, ok ? 'good' : 'again', now, guess);
+    return schedule(card, ok ? 'good' : 'again', now);
   }
   function quiz(cards, count, random) {
     var rand = random || Math.random;

@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.66.1'; // the one place the shown version lives (footer)
+  var VERSION = '2.66.2'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -199,6 +199,7 @@
     'pace.doneLearned': [['Сегодня ты прошёл {n} слово.', 'Сегодня ты прошёл {n} слова.', 'Сегодня ты прошёл {n} слов.'], ['You went through {n} word today.', 'You went through {n} words today.'], ["Bugun {n} ta so'zdan o'tding."]],
     'pace.doneSub': ['Остальные {u} — завтра. Повтори сегодняшние, чтобы лучше запомнить, или возьми ещё новых.', 'The other {u} come tomorrow. Repeat today’s words to make them stick, or take more new ones.', "Qolgan {u} tasi — ertaga. Yaxshiroq eslab qolish uchun bugungilarni takrorla yoki yana yangi ol."],
     'pace.doneSubAll': ['Повтори сегодняшние, чтобы лучше запомнить.', 'Repeat today’s words to make them stick.', "Yaxshiroq eslab qolish uchun bugungilarni takrorla."],
+    'pace.home': ['На главную', 'Home', 'Bosh sahifa'],
     'pace.repeat': ['Повторить сегодняшние · {n} →', 'Repeat today’s words · {n} →', "Bugungilarni takrorlash · {n} →"],
     'pace.sumDone': ['✓ На сегодня готово: {n} слов пройдено. Остальные — завтра. На главной можно повторить сегодняшние.', '✓ Done for today: {n} words covered. The rest come tomorrow. You can repeat today’s words from Home.', "✓ Bugunga tayyor: {n} ta so'z. Qolgani — ertaga. Bosh sahifada bugungilarni takrorlash mumkin."],
     'pace.sumLeft': [['На сегодня осталось ещё {n} слово — продолжи с главной.', 'На сегодня осталось ещё {n} слова — продолжи с главной.', 'На сегодня осталось ещё {n} слов — продолжи с главной.'], ['{n} more word left for today — carry on from Home.', '{n} more words left for today — carry on from Home.'], ["Bugun uchun yana {n} ta so'z qoldi — bosh sahifadan davom et."]],

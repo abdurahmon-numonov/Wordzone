@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.70.0'; // the one place the shown version lives (footer)
+  var VERSION = '2.71.0'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -234,6 +234,13 @@
     'ready.sat2D': ['Ещё 500 частых слов SAT и B2 — без повторов из Edition 1: связки, глаголы, слова тона.', '500 more frequent SAT and B2 words — none repeated from Edition 1: transitions, verbs, tone words.', "Yana 500 ta tez-tez uchraydigan SAT va B2 so'zlari — Edition 1 dagilar takrorlanmaydi: bog'lovchilar, fe'llar, ohang so'zlari."],
     'ready.sat1D': ['500 самых частых слов SAT: определение, пример и перевод.', '500 high-frequency SAT words with a definition, an example and a translation.', "SAT'dagi eng ko'p uchraydigan 500 so'z: ta'rif, misol va tarjima."],
     'ready.ielts1D': ['91 слово для описания графиков, таблиц, процессов и карт: определение, пример и перевод.', '91 words for describing graphs, tables, processes and maps, each with a definition, an example and a translation.', "Grafik, jadval, jarayon va xaritalarni tasvirlash uchun 91 ta so'z: ta'rif, misol va tarjima."],
+    'ready.gpH': ['Global Politics — слова из учебника', 'Global Politics — words from the textbook', "Global Politics — darslikdagi so'zlar"],
+    'ready.gpSub': ['Пять разделов учебника Global Politics (IB): термины с полей страниц, простые определения и примеры.', 'Five units of the IB Global Politics textbook: terms from the page margins, simple definitions and examples.', "IB Global Politics darsligining besh bo'limi: sahifa chetidagi atamalar, oddiy ta'riflar va misollar."],
+    'ready.gp1D': ['185 слов из раздела «Власть, суверенитет и международные отношения»: определение, пример и перевод.', '185 words from the unit Power, sovereignty and international relations, each with a definition, an example and a translation.', "«Kuch, suverenitet va xalqaro munosabatlar» bo'limidan 185 ta so'z: ta'rif, misol va tarjima."],
+    'ready.gp2D': ['78 слов из раздела «Права человека»: определение, пример и перевод.', '78 words from the unit Human rights, each with a definition, an example and a translation.', "«Inson huquqlari» bo'limidan 78 ta so'z: ta'rif, misol va tarjima."],
+    'ready.gp3D': ['141 слов из раздела «Развитие»: определение, пример и перевод.', '141 words from the unit Development, each with a definition, an example and a translation.', "«Rivojlanish» bo'limidan 141 ta so'z: ta'rif, misol va tarjima."],
+    'ready.gp4D': ['106 слов из раздела «Мир и конфликт»: определение, пример и перевод.', '106 words from the unit Peace and conflict, each with a definition, an example and a translation.', "«Tinchlik va mojaro» bo'limidan 106 ta so'z: ta'rif, misol va tarjima."],
+    'ready.gp5D': ['69 слов из раздела «Расширение для HL: глобальные политические вызовы»: определение, пример и перевод.', '69 words from the unit HL extension: global political challenges, each with a definition, an example and a translation.', "«HL kengaytmasi: global siyosiy muammolar» bo'limidan 69 ta so'z: ta'rif, misol va tarjima."],
     'ready.add': ['Добавить себе', 'Add to my decks', "O'zimga qo'shish"],
     'ready.askLang': ['На какой язык переводить слова?', 'Translate the words into which language?', "So'zlar qaysi tilga tarjima qilinsin?"],
     'ready.cancel': ['Отмена', 'Cancel', 'Bekor qilish'],

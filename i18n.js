@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function (win) {
   'use strict';
   var CODES = ['ru', 'en', 'uz'];
-  var VERSION = '2.71.0'; // the one place the shown version lives (footer)
+  var VERSION = '2.72.0'; // the one place the shown version lives (footer)
   var KEY = 'vm.ui-lang';
   var D = {
     'meta.title': ['Wordzone — слова становятся знаниями', 'Wordzone — words become knowledge', "Wordzone — so'zlar bilimga aylanadi"],
@@ -206,6 +206,7 @@
     'pace.sumLeft': [['На сегодня осталось ещё {n} слово — продолжи с главной.', 'На сегодня осталось ещё {n} слова — продолжи с главной.', 'На сегодня осталось ещё {n} слов — продолжи с главной.'], ['{n} more word left for today — carry on from Home.', '{n} more words left for today — carry on from Home.'], ["Bugun uchun yana {n} ta so'z qoldi — bosh sahifadan davom et."]],
     'pace.sumRepeat': ['Повторение сегодняшних слов: расписание не сдвигается, забытые слова вернутся скоро.', 'A repeat of today’s words: the schedule stays as it was, forgotten words come back soon.', "Bugungi so'zlarni takrorlash: jadval o'zgarmaydi, unutilganlari tez qaytadi."],
     'pace.more': ['Ещё {n} новых сегодня', '{n} more new words today', "Bugun yana {n} ta yangi so'z"],
+    'pace.next': ['Следующие {n} слов →', 'Continue with the next {n} words →', "Keyingi {n} ta so'z bilan davom etish →"],
     'pace.doneToday': ['Новые слова на сегодня взяты ({n}). Остальные — завтра.', 'Today’s new words are taken ({n}). The rest come tomorrow.', "Bugungi yangi so'zlar olindi ({n}). Qolgani ertaga."],
     'pace.perDay': ['Новых в день', 'New a day', 'Kuniga yangi'],
     'pace.perSession': ['За подход', 'Per session', 'Bir martada'],

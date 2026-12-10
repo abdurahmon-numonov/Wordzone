@@ -1486,8 +1486,11 @@
     var el = $('summaryPace'), d = state.paceDeck && library.decks[state.paceDeck];
     el.hidden = true;
     $('btnNewSet').textContent = tr(d ? 'pace.home' : 'sum.newSet');
+    $('btnNextBatch').hidden = true;
     if (!d || !L || !state.answers) return;
     var plan = todayPlan(d);
+    // v2.72: words are left in the deck: offer the next portion right here, no trip to Home.
+    if (!state.repeat && plan.unseen > 0) { $('btnNextBatch').hidden = false; $('btnNextBatch').textContent = tr('pace.next', { n: Math.min(pace(d).batch || plan.unseen, plan.unseen) }); }
     if (state.repeat) el.textContent = tr('pace.sumRepeat');
     else if (!plan.today && plan.studiedToday) el.textContent = tr('pace.sumDone', { n: plan.studiedToday });
     else if (plan.today) el.textContent = trn('pace.sumLeft', plan.today);
@@ -4930,6 +4933,7 @@
     /* Summary and tools buttons */
     $('btnContinue').addEventListener('click', hideSummary);
     $('btnNewSet').addEventListener('click', startNewSet);
+    $('btnNextBatch').addEventListener('click', function () { var d = state.paceDeck && library.decks[state.paceDeck]; startNewSet(); if (d) practiceDeck(d, 'more'); });
     var btnNewSetTrain = $('btnNewSetTrain');
     if (btnNewSetTrain) {
       btnNewSetTrain.addEventListener('click', startNewSet);
